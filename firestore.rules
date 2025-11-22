@@ -1,0 +1,158 @@
+/**
+ * Core Philosophy:
+ * This ruleset implements a Role-Based Access Control (RBAC) model. The primary
+ * authorization mechanism is a check to see if a user's UID exists in the
+ * `/roles_admin` collection. This single check grants comprehensive read, update,
+ * and delete permissions across all business-critical data collections.
+ *
+ * For data ingestion from the public website (contact forms and chatbot sessions),
+ * the rules are intentionally permissive on creation to allow anonymous and
+ * unauthenticated users to submit data, while strictly locking down all other
+ * access to admins only.
+ *
+ * Data Structure:
+ * The data is organized into distinct top-level collections for different
+ * business functions:
+ * - /roles_admin: A locked-down collection acting as an admin user directory.
+ * - /contactFormSubmissions: A public-write collection for website inquiries.
+ * - /chatbotSessions: A collection to store chat conversations, which can be
+ *   initiated by anonymously authenticated users.
+ * - /chatbotSessions/{sessionId}/chatMessages: A subcollection for individual
+ *   messages, inheriting access from its parent session.
+ *
+ * Key Security Decisions:
+ * - Admin Privilege via Document Existence: A user is considered an admin if a
+ *   document with their UID exists in `/roles_admin`. This is checked using a
+ *   single `get()` call within a global `isAdmin()` helper function.
+ * - Client-Side Writes to Roles Disabled: To prevent privilege escalation, the
+ *   `/roles_admin` collection is made completely read-only from the client.
+ *   Admins must be managed through the Firebase Console or a trusted server environment.
+ * - Public "Inboxes": The `/contactFormSubmissions` collection allows any user
+ *   (even unauthenticated) to create documents, functioning as a secure drop-box.
+ *   All other access is denied to non-admins.
+ * - Anonymous User Ownership: Chat sessions and messages are secured to the
+ *   anonymously authenticated user who created them, ensuring users can only
+ *   interact with their own chat. Admins retain full oversight.
+ *
+ * Denormalization for Authorization:
+ * The chatbot functionality relies on a denormalized `userIdentifier` field on
+ * each `/chatbotSessions` document. This field stores the UID of the (potentially
+ * anonymous) user who created the session. Security rules for the `/chatMessages`
+ * subcollection use a `get()` call to the parent session document to verify this
+ * `userIdentifier`, ensuring users can only write to their own conversations
+ * without needing to query a separate users collection.
+ *
+ * Structural Segregation:
+ * The use of separate collections for admin roles, contact forms, and chat sessions
+ * creates a clean, secure, and performant structure. This segregation prevents
+ * any possibility of data leakage through list queries and simplifies the rules for
+ * each data type.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated (including anonymous users).
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the user has admin privileges.
+     * Admin status is granted by the existence of a document in the
+     * `/roles_admin` collection with the user's UID as the document ID.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the current user owns the specified chatbot session.
+     * Ownership is determined by the `userIdentifier` field on the session document.
+     */
+    function isSessionOwner(chatbotSessionId) {
+      let session = get(/databases/$(database)/documents/chatbotSessions/$(chatbotSessionId));
+      return session.data.userIdentifier == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description
+     *   Manages admin user roles. This collection is a directory where the
+     *   document ID is a user's UID. The existence of a document signifies
+     *   admin status. This collection MUST be read-only from the client to
+     *   prevent any user from granting themselves admin privileges.
+     * @path /roles_admin/{userId}
+     * @allow (get) An admin user reads the collection to verify their status.
+     * @deny (create, update, delete) Any client attempts to modify roles.
+     * @principle Prevents client-side privilege escalation.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description
+     *   Stores contact form submissions from the website. This collection
+     *   functions as a public "inbox" where anyone can create a document.
+     *   However, only administrators can read, update, or delete submissions.
+     * @path /contactFormSubmissions/{contactFormSubmissionId}
+     * @allow (create) An unauthenticated website visitor submits the contact form.
+     * @deny (get, list, update, delete) A non-admin user attempts to read or modify any submission.
+     * @principle Allows public data submission while restricting data access to privileged roles.
+     */
+    match /contactFormSubmissions/{contactFormSubmissionId} {
+      allow get, list: if isAdmin();
+      allow create: if true;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description
+     *   Stores chatbot conversation sessions. Any signed-in user (including
+     *   anonymous users) can create a new session. When creating, they must
+     *   set the `userIdentifier` field to their own UID. Only the user who
+     *   created the session or an admin can manage it.
+     * @path /chatbotSessions/{chatbotSessionId}
+     * @allow (create) An anonymous user starts a new chat, setting `userIdentifier` to their new UID.
+     * @deny (create) A user tries to create a session for another user (`userIdentifier` mismatch).
+     * @deny (update) A user tries to change the `userIdentifier` of an existing session.
+     * @principle Enforces ownership on creation and immutability of the owner link.
+     */
+    match /chatbotSessions/{chatbotSessionId} {
+      allow get, list, update, delete: if isAdmin() && resource != null;
+      allow create: if isSignedIn() && request.resource.data.userIdentifier == request.auth.uid;
+    }
+
+    /**
+     * @description
+     *   Stores individual messages within a chatbot session. A user can read
+     *   and write messages only within a session they own. Admins have full
+     *   access to all messages in any session for moderation or review.
+     * @path /chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId}
+     * @allow (create) The session owner sends a new message in their own chat.
+     * @deny (get) A user attempts to read messages from another user's session.
+     * @deny (create) A user attempts to inject a message into another user's session.
+     * @principle Secures a subcollection by checking ownership on the parent document.
+     */
+    match /chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId} {
+      allow get, list: if isAdmin() || isSessionOwner(chatbotSessionId);
+      allow create: if (isAdmin() || isSessionOwner(chatbotSessionId)) && request.resource.data.chatbotSessionId == chatbotSessionId;
+      allow update: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
+      allow delete: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
+    }
+  }
+}
