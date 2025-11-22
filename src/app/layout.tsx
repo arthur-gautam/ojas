@@ -76,8 +76,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <FloatingAnimation />
-        <FirebaseClientProvider>{children}</FirebaseClientProvider>
+        <FirebaseClientProvider>
+          <FloatingAnimation />
+          {children}
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>
