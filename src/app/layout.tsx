@@ -1,18 +1,28 @@
+
+'use client';
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
-
-export const metadata: Metadata = {
-  title: 'Ojas Digitalis 360',
-  description: 'Transform Your Digital Presence with 360° Marketing Solutions',
-};
+import { useEffect } from 'react';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const servicesSection = document.getElementById('services');
+      if (servicesSection) {
+        servicesSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <html lang="en" className="!scroll-smooth">
       <head>

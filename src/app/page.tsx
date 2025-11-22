@@ -19,16 +19,18 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <Services />
-        <Stats />
-        <Process />
-        <CaseStudies />
-        <Testimonials />
-        <Team />
-        <Blog />
-        <CtaBanner />
-        <Faq />
-        <Contact />
+        <div id="page-content">
+          <Services />
+          <Stats />
+          <Process />
+          <CaseStudies />
+          <Testimonials />
+          <Team />
+          <Blog />
+          <CtaBanner />
+          <Faq />
+          <Contact />
+        </div>
       </main>
       <Footer />
       <Chatbot />
