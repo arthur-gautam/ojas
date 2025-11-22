@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import AnimatedWrapper from '@/components/ui/animated-wrapper';
@@ -30,15 +31,15 @@ export default function Team() {
             const image = images.find(img => img.id === member.id) || images[0];
             return (
               <AnimatedWrapper key={member.id} delay={index * 100}>
-                <Card className="group overflow-hidden text-center bg-white/5 backdrop-blur-sm border-white/20">
-                  <CardContent className="p-0">
+                <Card className="group overflow-hidden text-center bg-white/5 backdrop-blur-sm border-white/20 h-full flex flex-col">
+                  <CardContent className="p-0 flex flex-col flex-grow">
                     <div className="relative">
                       <Image
                         src={image.imageUrl}
                         alt={`Photo of ${member.name}`}
                         width={400}
                         height={400}
-                        className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+                        className="object-cover w-full h-auto aspect-[1/1] transition-transform duration-500 group-hover:scale-110"
                         data-ai-hint={image.imageHint}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent transition-opacity duration-500 group-hover:opacity-75"></div>
@@ -53,7 +54,7 @@ export default function Team() {
                         </div>
                       </div>
                     </div>
-                    <div className="p-6">
+                    <div className="p-6 flex-grow flex flex-col justify-center">
                       <h3 className="font-headline text-xl font-bold text-white">{member.name}</h3>
                       <p className="text-primary">{member.role}</p>
                     </div>
