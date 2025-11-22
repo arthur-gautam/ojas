@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import AnimatedWrapper from '@/components/ui/animated-wrapper';
 import { PlayCircle, Award, Users, BarChart } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const trustBadges = [
   { icon: Users, text: '500+ Clients' },
@@ -10,14 +11,17 @@ const trustBadges = [
 ];
 
 export default function Hero() {
+  const posterImage = PlaceHolderImages.find(img => img.id === 'hero-poster');
   return (
     <section id="home" className="relative w-full min-h-screen flex items-center overflow-hidden">
         <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute z-0 w-full h-full object-cover"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster={posterImage?.imageUrl}
+          className="absolute z-0 w-full h-full object-cover"
         >
         <source
             src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904068_640_360_30fps.mp4?alt=media&token=40ba38a6-1542-4a38-aabc-db07e6a306ee"
