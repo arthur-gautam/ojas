@@ -63,6 +63,24 @@
 }
 
 @layer utilities {
+  @keyframes surreal-bg {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .surreal-gradient {
+    background: linear-gradient(-45deg, hsl(var(--primary)/0.2), hsl(var(--accent)/0.2), hsl(var(--background)), hsl(var(--secondary)));
+    background-size: 400% 400%;
+    animation: surreal-bg 20s ease infinite;
+  }
+
   @keyframes float {
     0% {
       transform: translateY(0) rotate(0deg);
