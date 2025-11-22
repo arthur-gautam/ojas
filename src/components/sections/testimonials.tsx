@@ -65,12 +65,12 @@ export default function Testimonials() {
                 const image = images.find(img => img.id === testimonial.id) || images[0];
                 return (
                   <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-                    <div className="p-4">
+                    <div className="p-4 h-full">
                       <Card className="h-full flex flex-col bg-white/5 backdrop-blur-sm border-white/20">
                         <CardContent className="p-6 flex-grow flex flex-col justify-between">
                             <div>
                                 <Quote className="w-8 h-8 text-primary/20 mb-4" />
-                                <p className="font-accent italic text-lg text-white mb-6">
+                                <p className="font-accent italic text-lg text-white mb-6 min-h-[140px]">
                                     "{testimonial.quote}"
                                 </p>
                             </div>
