@@ -10,6 +10,9 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { askChatbot } from "@/app/actions";
 import { cn } from "@/lib/utils";
+import { useFirebase } from "@/firebase/provider";
+import { collection, addDoc, serverTimestamp, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { signInAnonymously } from "firebase/auth";
 
 type Message = {
   role: "user" | "bot";
@@ -32,25 +35,64 @@ function SubmitButton() {
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "bot",
-      text: "Hi! 👋 How can we help grow your business today?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [formState, formAction] = useActionState(askChatbot, initialState);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { firestore, auth, user, isUserLoading } = useFirebase();
+  const [chatbotSessionId, setChatbotSessionId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (formState.answer) {
-      setIsBotTyping(false);
-      setMessages((prev) => [...prev, { role: "bot", text: formState.answer }]);
+    if (!isUserLoading && !user) {
+      signInAnonymously(auth);
     }
-    if (formState.error) {
-       setIsBotTyping(false);
-       setMessages((prev) => [...prev, { role: "bot", text: formState.error }]);
+  }, [isUserLoading, user, auth]);
+  
+  useEffect(() => {
+    if (user && firestore) {
+      const createSession = async () => {
+        const sessionRef = await addDoc(collection(firestore, 'chatbotSessions'), {
+          userIdentifier: user.uid,
+          startTime: serverTimestamp(),
+        });
+        setChatbotSessionId(sessionRef.id);
+      };
+      createSession();
+    }
+  }, [user, firestore]);
+
+  useEffect(() => {
+    if (chatbotSessionId) {
+      const messagesRef = collection(firestore, 'chatbotSessions', chatbotSessionId, 'chatMessages');
+      const q = query(messagesRef, orderBy('timestamp'));
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        const newMessages: Message[] = snapshot.docs.map(doc => ({
+          role: doc.data().senderType,
+          text: doc.data().messageText,
+        }));
+        if (newMessages.length > 0) {
+            setMessages(newMessages);
+        } else {
+             setMessages([{
+                role: "bot",
+                text: "Hi! 👋 How can we help grow your business today?",
+            }]);
+        }
+      });
+      return () => unsubscribe();
+    } else {
+        setMessages([{
+            role: "bot",
+            text: "Hi! 👋 How can we help grow your business today?",
+        }]);
+    }
+  }, [chatbotSessionId, firestore]);
+
+
+  useEffect(() => {
+    if (formState.answer || formState.error) {
+      setIsBotTyping(false);
     }
   }, [formState]);
   
@@ -58,13 +100,15 @@ export default function Chatbot() {
     if (scrollAreaRef.current) {
         scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' });
     }
-  }, [messages, isBotTyping])
+  }, [messages, isBotTyping]);
 
   const handleFormSubmit = async (formData: FormData) => {
     const userMessage = formData.get("message") as string;
     if (userMessage.trim()) {
-      setMessages((prev) => [...prev, { role: "user", text: userMessage }]);
       setIsBotTyping(true);
+      if (chatbotSessionId) {
+        formData.append('chatbotSessionId', chatbotSessionId);
+      }
       formAction(formData);
       formRef.current?.reset();
     }
@@ -142,7 +186,7 @@ export default function Chatbot() {
                         </div>
                     </div>
                   )}
-                  {messages.length === 1 && !isBotTyping && (
+                  {messages.length <= 1 && !isBotTyping && (
                     <div className="flex flex-wrap gap-2 pt-4">
                         <Button variant="outline" size="sm" onClick={() => handleQuickReply('Get a Quote')}>Get a Quote</Button>
                         <Button variant="outline" size="sm" onClick={() => handleQuickReply('Learn About Services')}>About Services</Button>

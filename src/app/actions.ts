@@ -1,24 +1,29 @@
 
-"use server";
+'use server';
 
 import { z } from "zod";
 import { chatbotGeneratesRelevantAnswers } from "@/ai/flows/chatbot-generates-relevant-answers";
 import { chatbotGathersExternalData } from "@/ai/flows/chatbot-gathers-external-data";
+import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
 
 const chatbotSchema = z.object({
   message: z.string(),
+  chatbotSessionId: z.string().optional(),
 });
 
 export async function askChatbot(prevState: any, formData: FormData) {
+  const { firestore } = initializeFirebase();
   const validatedFields = chatbotSchema.safeParse({
     message: formData.get("message"),
+    chatbotSessionId: formData.get('chatbotSessionId'),
   });
 
   if (!validatedFields.success) {
     return { error: "Invalid message" };
   }
 
-  const { message } = validatedFields.data;
+  const { message, chatbotSessionId } = validatedFields.data;
 
   try {
     let response;
@@ -28,6 +33,21 @@ export async function askChatbot(prevState: any, formData: FormData) {
     } else {
       response = await chatbotGeneratesRelevantAnswers({ question: message });
     }
+
+    if (chatbotSessionId) {
+        const messagesRef = collection(firestore, 'chatbotSessions', chatbotSessionId, 'chatMessages');
+        await addDoc(messagesRef, {
+            senderType: 'user',
+            messageText: message,
+            timestamp: serverTimestamp(),
+        });
+        await addDoc(messagesRef, {
+            senderType: 'bot',
+            messageText: response.answer,
+            timestamp: serverTimestamp(),
+        });
+    }
+
     return { answer: response.answer };
   } catch (error) {
     console.error("Chatbot Error:", error);
@@ -45,6 +65,7 @@ const contactSchema = z.object({
 });
 
 export async function submitContactForm(prevState: any, formData: FormData) {
+    const { firestore } = initializeFirebase();
     const validatedFields = contactSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
@@ -55,14 +76,11 @@ export async function submitContactForm(prevState: any, formData: FormData) {
     }
 
     try {
-        // In a real application, you would process the data here:
-        // - Send an email
-        // - Save to a database
-        // - etc.
-        console.log("Contact Form Submitted:", validatedFields.data);
-
-        // Simulate a delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const submissionsCollection = collection(firestore, 'contactFormSubmissions');
+        await addDoc(submissionsCollection, {
+            ...validatedFields.data,
+            submissionDate: serverTimestamp(),
+        });
         
         return { message: "Thank you for your message! We'll be in touch soon.", errors: {} };
     } catch (error) {
