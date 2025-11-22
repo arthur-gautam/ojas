@@ -43,7 +43,7 @@ export default function Hero() {
               <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
                 Start Your Journey
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-primary-foreground text-white hover:bg-primary/10 hover:text-white transition-all hover:scale-105 px-8">
+              <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
                 <PlayCircle className="mr-2 h-5 w-5" />
                 Watch Demo
               </Button>
