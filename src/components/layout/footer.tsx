@@ -34,7 +34,7 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-teal-950 text-primary-foreground relative">
+    <footer className="bg-dark-gray text-primary-foreground relative">
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           <div className="space-y-4">
@@ -78,7 +78,7 @@ export default function Footer() {
             <h3 className="font-headline text-lg font-bold mb-4 text-white">Join our Newsletter</h3>
             <p className="text-sm text-primary-foreground/70 mb-4">Get the latest digital marketing insights straight to your inbox.</p>
             <form className="flex gap-2">
-              <Input type="email" placeholder="Your email" className="bg-background/90 border-transparent text-foreground" />
+              <Input type="email" placeholder="Your email" className="bg-secondary border-transparent text-foreground" />
               <Button type="submit" className="bg-accent text-accent-foreground">Subscribe</Button>
             </form>
           </div>

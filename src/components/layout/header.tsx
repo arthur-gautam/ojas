@@ -33,13 +33,13 @@ export default function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300 bg-teal-950/80 backdrop-blur-lg border-b border-teal-900/50",
-        isScrolled ? "bg-teal-950/80 backdrop-blur-lg border-b" : ""
+        "sticky top-0 z-50 w-full transition-all duration-300",
+        isScrolled ? "bg-background/80 backdrop-blur-lg border-b" : "bg-transparent"
       )}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between">
-          <Logo className={'text-white'} />
+          <Logo className={cn(isScrolled ? 'text-foreground' : 'text-white')} />
 
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
@@ -47,7 +47,8 @@ export default function Header() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                    "text-sm font-bold hover:text-primary transition-colors text-white"
+                    "text-sm font-bold hover:text-primary transition-colors",
+                    isScrolled ? 'text-foreground' : 'text-white'
                 )}
               >
                 {item.name}
@@ -63,7 +64,7 @@ export default function Header() {
             <div className="md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className={'text-white hover:text-white'}>
+                  <Button variant="ghost" size="icon" className={cn(isScrolled ? 'text-foreground' : 'text-white hover:text-white')}>
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">Open menu</span>
                   </Button>
