@@ -42,7 +42,7 @@ const FloatingAnimation = () => {
 
   return (
     <div className="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden bg-background">
-      <div className={cn('absolute inset-0')}>
+      <div className={cn('absolute inset-0 z-0')}>
         {items.map((item) => (
           <span key={item.id} style={item.style} className="floating-animation">
             <Flower className="w-full h-full" strokeWidth={1} />
