@@ -17,7 +17,7 @@ export default function GlobalBackgroundVideo() {
             />
             Your browser does not support the video tag.
         </video>
-        <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-black/0"></div>
     </div>
   );
 }
