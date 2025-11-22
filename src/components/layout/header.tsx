@@ -39,7 +39,7 @@ export default function Header() {
     >
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between">
-          <Logo className={cn(isScrolled ? 'text-foreground' : 'text-white')} />
+          <Logo className={cn(isScrolled ? 'text-foreground' : 'text-foreground')} />
 
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
@@ -48,7 +48,7 @@ export default function Header() {
                 href={item.href}
                 className={cn(
                     "text-sm font-bold hover:text-primary transition-colors",
-                    isScrolled ? 'text-foreground' : 'text-white'
+                    isScrolled ? 'text-foreground' : 'text-foreground'
                 )}
               >
                 {item.name}
@@ -64,7 +64,7 @@ export default function Header() {
             <div className="md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className={cn(isScrolled ? 'text-foreground' : 'text-white hover:text-white')}>
+                  <Button variant="ghost" size="icon" className={cn(isScrolled ? 'text-foreground' : 'text-foreground hover:text-foreground/80')}>
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">Open menu</span>
                   </Button>
