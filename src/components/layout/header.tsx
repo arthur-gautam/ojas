@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -38,14 +39,17 @@ export default function Header() {
     >
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between">
-          <Logo />
+          <Logo className={isScrolled ? 'text-foreground' : 'text-white'} />
 
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                className={cn(
+                    "text-sm font-bold hover:text-primary transition-colors",
+                    isScrolled ? "text-foreground/80" : "text-white"
+                )}
               >
                 {item.name}
               </Link>
@@ -60,7 +64,7 @@ export default function Header() {
             <div className="md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" className={isScrolled ? '' : 'text-white hover:text-white'}>
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">Open menu</span>
                   </Button>
