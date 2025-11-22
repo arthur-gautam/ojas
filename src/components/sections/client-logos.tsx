@@ -8,10 +8,10 @@ export default function ClientLogos() {
   const allLogos = [...logos, ...logos]; // Duplicate for seamless scroll
 
   return (
-    <section className="py-16 sm:py-24 bg-secondary">
+    <section className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl font-bold text-center mb-12">
+          <h2 className="font-headline text-3xl font-bold text-center mb-12 text-white">
             Trusted by Leading Brands Worldwide
           </h2>
         </AnimatedWrapper>
@@ -27,7 +27,7 @@ export default function ClientLogos() {
                   alt={logo.description}
                   width={140}
                   height={70}
-                  className="object-contain filter grayscale hover:grayscale-0 transition-all duration-300 ease-in-out"
+                  className="object-contain filter contrast-0 brightness-200 hover:filter-none transition-all duration-300 ease-in-out"
                   data-ai-hint={logo.imageHint}
                 />
               </div>

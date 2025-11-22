@@ -84,19 +84,19 @@ export default function Contact() {
   }, [state, toast, form]);
 
   return (
-    <section id="contact" className="py-16 sm:py-24 bg-secondary">
+    <section id="contact" className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">Get in Touch</h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">Get in Touch</h2>
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             Ready to start your project? Fill out the form below, and we'll contact you to schedule a free consultation.
           </p>
         </AnimatedWrapper>
         <div className="mt-12 grid lg:grid-cols-2 gap-12">
             <AnimatedWrapper delay={100}>
-                <Card>
+                <Card className="bg-white/5 backdrop-blur-sm border-white/20">
                     <CardHeader>
-                        <CardTitle className="font-headline">Send us a Message</CardTitle>
+                        <CardTitle className="font-headline text-white">Send us a Message</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Form {...form}>
@@ -104,15 +104,15 @@ export default function Contact() {
                                 <div className="grid sm:grid-cols-2 gap-6">
                                      <FormField control={form.control} name="name" render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Full Name</FormLabel>
-                                            <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                                            <FormLabel className="text-white/80">Full Name</FormLabel>
+                                            <FormControl><Input placeholder="John Doe" {...field} className="bg-white/10 text-white placeholder:text-white/60 border-white/20 focus:ring-primary" /></FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )} />
                                     <FormField control={form.control} name="email" render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Email Address</FormLabel>
-                                            <FormControl><Input type="email" placeholder="john@example.com" {...field} /></FormControl>
+                                            <FormLabel className="text-white/80">Email Address</FormLabel>
+                                            <FormControl><Input type="email" placeholder="john@example.com" {...field} className="bg-white/10 text-white placeholder:text-white/60 border-white/20 focus:ring-primary" /></FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )} />
@@ -120,16 +120,16 @@ export default function Contact() {
                                 <div className="grid sm:grid-cols-2 gap-6">
                                     <FormField control={form.control} name="phone" render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Phone Number (Optional)</FormLabel>
-                                            <FormControl><Input type="tel" placeholder="(555) 123-4567" {...field} /></FormControl>
+                                            <FormLabel className="text-white/80">Phone Number (Optional)</FormLabel>
+                                            <FormControl><Input type="tel" placeholder="(555) 123-4567" {...field} className="bg-white/10 text-white placeholder:text-white/60 border-white/20 focus:ring-primary" /></FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )} />
                                      <FormField control={form.control} name="service" render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Service of Interest</FormLabel>
+                                            <FormLabel className="text-white/80">Service of Interest</FormLabel>
                                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                                <FormControl><SelectTrigger><SelectValue placeholder="Select a service" /></SelectTrigger></FormControl>
+                                                <FormControl><SelectTrigger className="bg-white/10 text-white border-white/20 focus:ring-primary"><SelectValue placeholder="Select a service" /></SelectTrigger></FormControl>
                                                 <SelectContent>
                                                     <SelectItem value="seo">SEO & Search Marketing</SelectItem>
                                                     <SelectItem value="social">Social Media Marketing</SelectItem>
@@ -145,9 +145,9 @@ export default function Contact() {
                                 </div>
                                 <FormField control={form.control} name="budget" render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Estimated Budget</FormLabel>
+                                        <FormLabel className="text-white/80">Estimated Budget</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl><SelectTrigger><SelectValue placeholder="Select a budget range" /></SelectTrigger></FormControl>
+                                            <FormControl><SelectTrigger className="bg-white/10 text-white border-white/20 focus:ring-primary"><SelectValue placeholder="Select a budget range" /></SelectTrigger></FormControl>
                                             <SelectContent>
                                                 <SelectItem value="<5k">{'< $5,000'}</SelectItem>
                                                 <SelectItem value="5k-10k">$5,000 - $10,000</SelectItem>
@@ -161,8 +161,8 @@ export default function Contact() {
                                 )} />
                                 <FormField control={form.control} name="message" render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Your Message</FormLabel>
-                                        <FormControl><Textarea placeholder="Tell us about your project..." className="min-h-[120px]" {...field} /></FormControl>
+                                        <FormLabel className="text-white/80">Your Message</FormLabel>
+                                        <FormControl><Textarea placeholder="Tell us about your project..." className="min-h-[120px] bg-white/10 text-white placeholder:text-white/60 border-white/20 focus:ring-primary" {...field} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}/>
@@ -174,8 +174,8 @@ export default function Contact() {
             </AnimatedWrapper>
             <AnimatedWrapper delay={200} className="space-y-8">
                 <div className="space-y-4">
-                    <h3 className="font-headline text-2xl font-bold">Contact Information</h3>
-                    <div className="space-y-3 text-muted-foreground">
+                    <h3 className="font-headline text-2xl font-bold text-white">Contact Information</h3>
+                    <div className="space-y-3 text-white/70">
                         <p className="flex items-center gap-3"><MapPin className="h-5 w-5 text-primary"/>123 Digital Ave, Tech City, 12345</p>
                         <p className="flex items-center gap-3"><Mail className="h-5 w-5 text-primary"/>hello@ojasdigitalis.com</p>
                         <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-primary"/>+1 (555) 123-4567</p>

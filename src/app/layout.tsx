@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
+import GlobalBackgroundVideo from '@/components/layout/global-background-video';
 
 export const metadata: Metadata = {
   title: 'Ojas Digitalis 360',
@@ -19,7 +20,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
           rel="stylesheet"
         />
         <link
@@ -35,7 +36,8 @@ export default function RootLayout({
           rel="stylesheet" 
         />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased bg-transparent">
+        <GlobalBackgroundVideo />
         <FirebaseClientProvider>{children}</FirebaseClientProvider>
         <Toaster />
       </body>

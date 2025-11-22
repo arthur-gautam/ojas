@@ -31,24 +31,24 @@ const faqItems = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="py-16 sm:py-24">
+    <section id="faq" className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">
             Frequently Asked Questions
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             Have questions? We've got answers. Here are some of the most common inquiries we receive.
           </p>
         </AnimatedWrapper>
         <AnimatedWrapper delay={200} className="mt-12 max-w-3xl mx-auto">
           <Accordion type="single" collapsible className="w-full">
             {faqItems.map((item, index) => (
-              <AccordionItem key={index} value={`item-${index}`}>
-                <AccordionTrigger className="text-left font-bold text-lg hover:no-underline">
+              <AccordionItem key={index} value={`item-${index}`} className="bg-white/5 backdrop-blur-sm border-white/20 rounded-lg px-6 mb-4">
+                <AccordionTrigger className="text-left font-bold text-lg hover:no-underline text-white">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-base">
+                <AccordionContent className="text-white/70 text-base">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

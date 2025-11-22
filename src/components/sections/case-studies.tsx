@@ -65,13 +65,13 @@ export default function CaseStudies() {
   }, [api])
 
   return (
-    <section id="case-studies" className="py-16 sm:py-24 w-full">
+    <section id="case-studies" className="py-16 sm:py-24 w-full bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">
             Success Stories That Speak
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             Discover how we've helped businesses like yours achieve remarkable growth.
           </p>
         </AnimatedWrapper>
@@ -91,7 +91,7 @@ export default function CaseStudies() {
                 return (
                   <CarouselItem key={index}>
                     <div className="p-1">
-                      <Card className="overflow-hidden">
+                      <Card className="overflow-hidden bg-white/5 backdrop-blur-sm border-white/20">
                         <div className="grid md:grid-cols-2">
                            <div className="relative h-64 md:h-auto min-h-[300px]">
                             <Image
@@ -108,20 +108,20 @@ export default function CaseStudies() {
                             <p className="text-sm font-semibold text-primary mb-2">{study.client} / {study.industry}</p>
                             <div className="space-y-4">
                                 <div>
-                                    <h4 className="font-headline text-lg font-bold">Challenge</h4>
-                                    <p className="text-muted-foreground text-sm">{study.challenge}</p>
+                                    <h4 className="font-headline text-lg font-bold text-white">Challenge</h4>
+                                    <p className="text-white/70 text-sm">{study.challenge}</p>
                                 </div>
                                 <div>
-                                    <h4 className="font-headline text-lg font-bold">Solution</h4>
-                                    <p className="text-muted-foreground text-sm">{study.solution}</p>
+                                    <h4 className="font-headline text-lg font-bold text-white">Solution</h4>
+                                    <p className="text-white/70 text-sm">{study.solution}</p>
                                 </div>
                                 <div>
-                                    <h4 className="font-headline text-lg font-bold">Results</h4>
-                                    <p className="text-muted-foreground text-sm font-semibold text-green-600">{study.metric}</p>
-                                    <p className="text-muted-foreground text-sm">{study.results}</p>
+                                    <h4 className="font-headline text-lg font-bold text-white">Results</h4>
+                                    <p className="text-muted-foreground text-sm font-semibold text-green-400">{study.metric}</p>
+                                    <p className="text-white/70 text-sm">{study.results}</p>
                                 </div>
                             </div>
-                            <Button variant="link" className="p-0 mt-6 self-start">View Full Case Study</Button>
+                            <Button variant="link" className="p-0 mt-6 self-start text-primary">View Full Case Study</Button>
                           </div>
                         </div>
                       </Card>

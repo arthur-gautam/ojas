@@ -15,13 +15,13 @@ export default function Team() {
   const images = PlaceHolderImages.filter(img => img.id.startsWith('team'));
 
   return (
-    <section id="team" className="py-16 sm:py-24">
+    <section id="team" className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">
             Meet Our Digital Experts
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             The passionate minds behind our data-driven strategies and creative campaigns.
           </p>
         </AnimatedWrapper>
@@ -30,7 +30,7 @@ export default function Team() {
             const image = images.find(img => img.id === member.id) || images[0];
             return (
               <AnimatedWrapper key={member.id} delay={index * 100}>
-                <Card className="group overflow-hidden text-center">
+                <Card className="group overflow-hidden text-center bg-white/5 backdrop-blur-sm border-white/20">
                   <CardContent className="p-0">
                     <div className="relative">
                       <Image
@@ -53,8 +53,8 @@ export default function Team() {
                         </div>
                       </div>
                     </div>
-                    <div className="p-6 bg-card">
-                      <h3 className="font-headline text-xl font-bold">{member.name}</h3>
+                    <div className="p-6">
+                      <h3 className="font-headline text-xl font-bold text-white">{member.name}</h3>
                       <p className="text-primary">{member.role}</p>
                     </div>
                   </CardContent>

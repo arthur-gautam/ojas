@@ -38,13 +38,13 @@ export default function Blog() {
   const images = PlaceHolderImages.filter(img => img.id.startsWith('blog'));
 
   return (
-    <section id="blog" className="py-16 sm:py-24 bg-secondary">
+    <section id="blog" className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">
             Latest Digital Marketing Insights
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             Stay ahead of the curve with our expert analysis and actionable tips.
           </p>
         </AnimatedWrapper>
@@ -53,7 +53,7 @@ export default function Blog() {
             const image = images.find(img => img.id === post.id) || images[0];
             return (
               <AnimatedWrapper key={post.id} delay={index * 100}>
-                <Card className="group h-full flex flex-col overflow-hidden">
+                <Card className="group h-full flex flex-col overflow-hidden bg-white/5 backdrop-blur-sm border-white/20">
                   <div className="relative overflow-hidden">
                     <Image
                       src={image.imageUrl}
@@ -68,11 +68,11 @@ export default function Blog() {
                     <div className="flex-grow">
                         <Badge variant="secondary" className="mb-2 bg-purple/10 text-purple">{post.category}</Badge>
                         <h3 className="font-headline text-xl font-bold mb-2">
-                          <Link href="#" className="hover:text-primary transition-colors">{post.title}</Link>
+                          <Link href="#" className="hover:text-primary transition-colors text-white">{post.title}</Link>
                         </h3>
-                        <p className="text-muted-foreground text-sm mb-4">{post.excerpt}</p>
+                        <p className="text-white/70 text-sm mb-4">{post.excerpt}</p>
                     </div>
-                    <div className="text-xs text-muted-foreground mt-4 mb-4">
+                    <div className="text-xs text-white/60 mt-4 mb-4">
                       {post.date} &middot; {post.readTime}
                     </div>
                      <Link href="#" className="font-semibold text-primary inline-flex items-center group/link">
@@ -86,7 +86,7 @@ export default function Blog() {
           })}
         </div>
         <AnimatedWrapper className="text-center mt-12">
-            <Button size="lg" variant="outline">View All Articles</Button>
+            <Button size="lg" variant="outline" className="text-white border-white/50 hover:bg-white/10 hover:text-white">View All Articles</Button>
         </AnimatedWrapper>
       </div>
     </section>

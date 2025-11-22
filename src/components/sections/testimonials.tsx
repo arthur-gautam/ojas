@@ -42,13 +42,13 @@ export default function Testimonials() {
   const images = PlaceHolderImages.filter(img => img.id.startsWith('testimonial'));
 
   return (
-    <section id="testimonials" className="py-16 sm:py-24 bg-secondary">
+    <section id="testimonials" className="py-16 sm:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center">
+          <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-white">
             What Our Clients Say
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground text-center max-w-2xl mx-auto">
+          <p className="mt-4 text-lg text-white/80 text-center max-w-2xl mx-auto">
             Real stories from businesses we've helped to succeed and grow.
           </p>
         </AnimatedWrapper>
@@ -66,11 +66,11 @@ export default function Testimonials() {
                 return (
                   <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
                     <div className="p-4">
-                      <Card className="h-full flex flex-col">
+                      <Card className="h-full flex flex-col bg-white/5 backdrop-blur-sm border-white/20">
                         <CardContent className="p-6 flex-grow flex flex-col justify-between">
                             <div>
                                 <Quote className="w-8 h-8 text-primary/20 mb-4" />
-                                <p className="font-accent italic text-lg text-foreground mb-6">
+                                <p className="font-accent italic text-lg text-white mb-6">
                                     "{testimonial.quote}"
                                 </p>
                             </div>
@@ -85,8 +85,8 @@ export default function Testimonials() {
                                         data-ai-hint={image.imageHint}
                                     />
                                     <div>
-                                        <p className="font-bold text-foreground">{testimonial.name}</p>
-                                        <p className="text-sm text-muted-foreground">{testimonial.title}</p>
+                                        <p className="font-bold text-white">{testimonial.name}</p>
+                                        <p className="text-sm text-white/70">{testimonial.title}</p>
                                     </div>
                                 </div>
                                 <div className="flex mt-4">
