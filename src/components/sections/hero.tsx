@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import AnimatedWrapper from '@/components/ui/animated-wrapper';
 import { PlayCircle, Award, Users, BarChart } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function Hero() {
             <AnimatedWrapper>
               <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
                 Transform Your Digital Presence with <span className="text-primary">360°</span> <br />
-                <AnimatedTyping text="Approach" className="text-electric-blue" />
+                <AnimatedTyping text="Approach" className="text-yellow-300 [text-shadow:0_0_8px_theme(colors.yellow.300/0.5)]" />
               </h1>
             </AnimatedWrapper>
             <AnimatedWrapper delay={200}>
