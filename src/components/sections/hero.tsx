@@ -31,7 +31,7 @@ export default function Hero() {
       <div className="container mx-auto px-4 z-10">
         <div className="text-center">
             <AnimatedWrapper>
-              <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+              <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
                 Transform Your Digital Presence
               </h1>
             </AnimatedWrapper>
@@ -44,7 +44,7 @@ export default function Hero() {
               <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
                 Start Your Journey
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-primary text-white hover:bg-primary/10 transition-all hover:scale-105 px-8">
+              <Button size="lg" variant="outline" className="rounded-full border-primary-foreground text-white hover:bg-primary/10 transition-all hover:scale-105 px-8">
                 <PlayCircle className="mr-2 h-5 w-5" />
                 Watch Demo
               </Button>
@@ -52,7 +52,7 @@ export default function Hero() {
             <AnimatedWrapper delay={600} className="mt-10 flex items-center justify-center gap-6">
               {trustBadges.map((badge, index) => (
                 <div key={index} className="flex items-center gap-2 text-sm font-medium text-primary-foreground/80">
-                  <badge.icon className="h-5 w-5 text-primary" />
+                  <badge.icon className="h-5 w-5 text-accent" />
                   <span>{badge.text}</span>
                 </div>
               ))}

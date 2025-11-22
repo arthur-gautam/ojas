@@ -14,6 +14,7 @@ export default {
         body: ['Inter', 'sans-serif'],
         headline: ['Poppins', 'sans-serif'],
         accent: ['Playfair Display', 'serif'],
+        display: ['Cinzel', 'serif'],
         code: ['monospace'],
       },
       colors: {
