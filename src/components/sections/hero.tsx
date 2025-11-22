@@ -20,7 +20,7 @@ export default function Hero() {
         className="absolute z-0 w-full h-full object-cover"
         >
         <source
-            src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904069_960_540_30fps.mp4?alt=media&token=41c229df-093e-4f83-922d-9dd11045a32f"
+            src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904068_640_360_30fps.mp4?alt=media&token=40ba38a6-1542-4a38-aabc-db07e6a306ee"
             type="video/mp4"
         />
         Your browser does not support the video tag.
