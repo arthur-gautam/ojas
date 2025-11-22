@@ -92,7 +92,7 @@
     }
   }
 
-  .floating-animation span {
+  .floating-animation {
     position: absolute;
     bottom: -150px;
     background: transparent;
