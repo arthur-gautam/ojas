@@ -6,6 +6,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { useEffect } from 'react';
+import FloatingAnimation from '@/components/layout/FloatingAnimation';
+
 
 export default function RootLayout({
   children,
@@ -74,6 +76,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
+        <FloatingAnimation />
         <FirebaseClientProvider>{children}</FirebaseClientProvider>
         <Toaster />
       </body>
