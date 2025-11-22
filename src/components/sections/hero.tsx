@@ -20,7 +20,7 @@ export default function Hero() {
         className="absolute z-0 w-full h-full object-cover"
         >
         <source
-            src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904070_1280_720_30fps.mp4?alt=media&token=d0717d0d-6bcc-4efa-a735-f46f9f332417"
+            src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904069_960_540_30fps.mp4?alt=media&token=41c229df-093e-4f83-922d-9dd11045a32f"
             type="video/mp4"
         />
         Your browser does not support the video tag.
@@ -43,7 +43,7 @@ export default function Hero() {
               <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
                 Start Your Journey
               </Button>
-              <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
+              <Button size="lg" variant="outline" className="rounded-full border-primary-foreground text-white hover:bg-primary/10 hover:text-white transition-all hover:scale-105 px-8">
                 <PlayCircle className="mr-2 h-5 w-5" />
                 Watch Demo
               </Button>
