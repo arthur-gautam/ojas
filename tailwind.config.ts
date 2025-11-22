@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -11,7 +12,8 @@ export default {
     extend: {
       fontFamily: {
         body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        headline: ['Poppins', 'sans-serif'],
+        accent: ['Playfair Display', 'serif'],
         code: ['monospace'],
       },
       colors: {
@@ -55,16 +57,13 @@ export default {
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
         },
-        sidebar: {
-          DEFAULT: 'hsl(var(--sidebar-background))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          primary: 'hsl(var(--sidebar-primary))',
-          'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-          accent: 'hsl(var(--sidebar-accent))',
-          'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-          border: 'hsl(var(--sidebar-border))',
-          ring: 'hsl(var(--sidebar-ring))',
-        },
+        'electric-blue': 'hsl(217, 91%, 60%)',
+        'coral-orange': 'hsl(0, 100%, 71%)',
+        'mint-green': 'hsl(160, 84%, 39%)',
+        purple: 'hsl(258, 90%, 66%)',
+        'light-gray': 'hsl(220, 14%, 96%)',
+        'dark-gray': 'hsl(215, 28%, 17%)',
+        'deep-blue': 'hsl(228, 66%, 32%)',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -88,10 +87,27 @@ export default {
             height: '0',
           },
         },
+        'endless-scroll': {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-100%)' },
+        },
+        'blob': {
+          '0%': { transform: 'translate(0px, 0px) scale(1)' },
+          '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+          '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+          '100%': { transform: 'translate(0px, 0px) scale(1)' },
+        },
+        'pulse-ring': {
+          '0%': { boxShadow: '0 0 0 0px hsl(var(--primary) / 0.5)' },
+          '100%': { boxShadow: '0 0 0 20px hsl(var(--primary) / 0)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'endless-scroll': 'endless-scroll 35s linear infinite',
+        'blob': 'blob 7s infinite ease-in-out',
+        'pulse-ring': 'pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
     },
   },
