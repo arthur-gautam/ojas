@@ -20,7 +20,7 @@ export default function Hero() {
           playsInline
           preload="auto"
           poster="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/pexels-googledeepmind-17485658.jpg?alt=media&token=90019d9f-a410-4c40-af6a-8d4d1565cd66"
-          className="absolute z-0 w-full h-full object-cover"
+          className="absolute z-0 w-full h-full object-cover video-fade-in"
         >
         <source
             src="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/11904068_640_360_30fps.mp4?alt=media&token=40ba38a6-1542-4a38-aabc-db07e6a306ee"
