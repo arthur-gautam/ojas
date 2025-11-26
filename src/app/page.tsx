@@ -6,7 +6,6 @@ import Stats from '@/components/sections/stats';
 import Process from '@/components/sections/process';
 import CaseStudies from '@/components/sections/case-studies';
 import Testimonials from '@/components/sections/testimonials';
-import Team from '@/components/sections/team';
 import Blog from '@/components/sections/blog';
 import CtaBanner from '@/components/sections/cta-banner';
 import Faq from '@/components/sections/faq';
@@ -25,7 +24,6 @@ export default function Home() {
           <Process />
           <CaseStudies />
           <Testimonials />
-          <Team />
           <Blog />
           <CtaBanner />
           <Faq />
