@@ -11,7 +11,6 @@ const trustBadges = [
 ];
 
 export default function Hero() {
-  const posterImage = PlaceHolderImages.find(img => img.id === 'hero-poster');
   return (
     <section id="home" className="relative w-full min-h-screen flex items-center overflow-hidden">
         <video
@@ -20,7 +19,7 @@ export default function Hero() {
           muted
           playsInline
           preload="auto"
-          poster={posterImage?.imageUrl}
+          poster="https://firebasestorage.googleapis.com/v0/b/studio-9184077163-e6f0d.firebasestorage.app/o/pexels-googledeepmind-17485658.jpg?alt=media&token=90019d9f-a410-4c40-af6a-8d4d1565cd66"
           className="absolute z-0 w-full h-full object-cover"
         >
         <source
