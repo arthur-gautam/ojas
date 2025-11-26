@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "ContactFormSubmission": {
@@ -114,6 +115,53 @@
         "id",
         "startTime"
       ]
+    },
+    "AuditSubmission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditSubmission",
+      "type": "object",
+      "description": "Represents a submission from the detailed digital marketing audit form.",
+      "properties": {
+        "companyName": { "type": "string" },
+        "website": { "type": "string", "format": "uri" },
+        "contactName": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "primaryGoals": { "type": "array", "items": { "type": "string" } },
+        "targetAudience": { "type": "string" },
+        "topCompetitors": { "type": "string" },
+        "uniqueSellingProposition": { "type": "string" },
+        "currentMarketingChannels": { "type": "array", "items": { "type": "string" } },
+        "successfulMarketingActivities": { "type": "string" },
+        "biggestMarketingChallenge": { "type": "string" },
+        "monthlyMarketingBudget": { "type": "string" },
+        "keyPerformanceIndicators": { "type": "string" },
+        "internalMarketingTeamSize": { "type": "string" },
+        "usedMarketingAgenciesBefore": { "type": "string" },
+        "toolsAndPlatforms": { "type": "string" },
+        "customerLifetimeValue": { "type": "string" },
+        "anythingElse": { "type": "string" },
+        "howYouHeard": { "type": "string" },
+        "preferredContactTime": { "type": "string" },
+        "submissionDate": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyName",
+        "website",
+        "contactName",
+        "contactEmail",
+        "primaryGoals",
+        "targetAudience",
+        "topCompetitors",
+        "uniqueSellingProposition",
+        "currentMarketingChannels",
+        "biggestMarketingChallenge",
+        "monthlyMarketingBudget",
+        "keyPerformanceIndicators",
+        "internalMarketingTeamSize",
+        "usedMarketingAgenciesBefore",
+        "preferredContactTime",
+        "submissionDate"
+      ]
     }
   },
   "auth": {
@@ -128,51 +176,38 @@
         "path": "/contactFormSubmissions/{contactFormSubmissionId}",
         "definition": {
           "entityName": "ContactFormSubmission",
-          "schema": {
-            "$ref": "#/backend/entities/ContactFormSubmission"
-          },
+          "schema": { "$ref": "#/backend/entities/ContactFormSubmission" },
           "description": "Stores contact form submissions from the website. Access is restricted to admins, verified by their presence in the /roles_admin collection.",
-          "params": [
-            {
-              "name": "contactFormSubmissionId",
-              "description": "Unique identifier for the contact form submission."
-            }
-          ]
+          "params": [{ "name": "contactFormSubmissionId", "description": "Unique identifier for the contact form submission." }]
+        }
+      },
+      {
+        "path": "/auditSubmissions/{auditSubmissionId}",
+        "definition": {
+          "entityName": "AuditSubmission",
+          "schema": { "$ref": "#/backend/entities/AuditSubmission" },
+          "description": "Stores detailed audit form submissions from the website. Publicly writable, admin-only readable.",
+          "params": [{ "name": "auditSubmissionId", "description": "Unique identifier for the audit submission." }]
         }
       },
       {
         "path": "/chatbotSessions/{chatbotSessionId}",
         "definition": {
           "entityName": "ChatbotSession",
-          "schema": {
-            "$ref": "#/backend/entities/ChatbotSession"
-          },
+          "schema": { "$ref": "#/backend/entities/ChatbotSession" },
           "description": "Stores chatbot session data. Access is restricted to admins, verified by their presence in the /roles_admin collection.",
-          "params": [
-            {
-              "name": "chatbotSessionId",
-              "description": "Unique identifier for the chatbot session."
-            }
-          ]
+          "params": [{ "name": "chatbotSessionId", "description": "Unique identifier for the chatbot session." }]
         }
       },
       {
         "path": "/chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId}",
         "definition": {
           "entityName": "ChatMessage",
-          "schema": {
-            "$ref": "#/backend/entities/ChatMessage"
-          },
+          "schema": { "$ref": "#/backend/entities/ChatMessage" },
           "description": "Stores individual chat messages within a chatbot session. Inherits access control from the parent chatbotSession. Access is restricted to admins, verified by their presence in the /roles_admin collection.",
           "params": [
-            {
-              "name": "chatbotSessionId",
-              "description": "Unique identifier for the chatbot session."
-            },
-            {
-              "name": "chatMessageId",
-              "description": "Unique identifier for the chat message."
-            }
+            { "name": "chatbotSessionId", "description": "Unique identifier for the chatbot session." },
+            { "name": "chatMessageId", "description": "Unique identifier for the chat message." }
           ]
         }
       },
@@ -180,19 +215,12 @@
         "path": "/roles_admin/{userId}",
         "definition": {
           "entityName": "roles_admin",
-          "schema": {
-            "$ref": "#/backend/entities/user"
-          },
+          "schema": { "$ref": "#/backend/entities/user" },
           "description": "Collection to store admin roles. The existence of a document with a user's UID in this collection grants admin privileges.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The Firebase UID of the admin user."
-            }
-          ]
+          "params": [{ "name": "userId", "description": "The Firebase UID of the admin user." }]
         }
       }
     ],
-    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions` and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism."
+    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions`, `auditSubmissions`, and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism."
   }
 }

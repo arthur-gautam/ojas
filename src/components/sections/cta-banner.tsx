@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AnimatedWrapper from '../ui/animated-wrapper';
+import Link from 'next/link';
 
 export default function CtaBanner() {
   return (
@@ -15,21 +16,21 @@ export default function CtaBanner() {
           </p>
         </AnimatedWrapper>
         <AnimatedWrapper delay={200} className="mt-8 max-w-lg mx-auto">
-          <form className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-4">
             <Input
               type="email"
               placeholder="Enter your email address"
-              className="h-12 text-foreground text-base"
+              className="h-12 text-foreground text-base flex-grow"
               aria-label="Email for free audit"
             />
             <Button
-              type="submit"
+              asChild
               size="lg"
               className="h-12 bg-accent hover:bg-accent/90 text-accent-foreground rounded-md shadow-lg shadow-accent/20 transition-all hover:scale-105"
             >
-              Get Started
+              <Link href="/audit">Get Started</Link>
             </Button>
-          </form>
+          </div>
           <p className="text-xs text-primary-foreground/60 mt-4">
             No spam, just a 100% free, no-obligation audit.
           </p>

@@ -10,12 +10,12 @@ import Logo from './logo';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { name: 'Home', href: '#home' },
-  { name: 'Services', href: '#services' },
-  { name: 'About', href: '#process' },
-  { name: 'Case Studies', href: '#case-studies' },
-  { name: 'Blog', href: '#blog' },
-  { name: 'Contact', href: '#contact' },
+  { name: 'Home', href: '/#home' },
+  { name: 'Services', href: '/#services' },
+  { name: 'About', href: '/#process' },
+  { name: 'Case Studies', href: '/#case-studies' },
+  { name: 'Blog', href: '/#blog' },
+  { name: 'Contact', href: '/#contact' },
 ];
 
 export default function Header() {
@@ -39,17 +39,14 @@ export default function Header() {
     >
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between">
-          <Logo className={cn(isScrolled ? 'text-foreground' : 'text-foreground')} />
+          <Logo className="text-foreground" />
 
           <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
-                className={cn(
-                    "text-sm font-bold hover:text-primary transition-colors",
-                    isScrolled ? 'text-foreground' : 'text-foreground'
-                )}
+                className="text-sm font-bold text-foreground hover:text-primary transition-colors"
               >
                 {item.name}
               </Link>
@@ -57,14 +54,14 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Button className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20 transition-all hover:scale-105">
-              Get Free Audit
+            <Button asChild className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20 transition-all hover:scale-105">
+                <Link href="/audit">Get Free Audit</Link>
             </Button>
             
             <div className="md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className={cn(isScrolled ? 'text-foreground' : 'text-foreground hover:text-foreground/80')}>
+                  <Button variant="ghost" size="icon" className="text-foreground hover:text-foreground/80">
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">Open menu</span>
                   </Button>
@@ -88,8 +85,8 @@ export default function Header() {
                         {item.name}
                       </Link>
                     ))}
-                    <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20">
-                        Get Free Audit
+                    <Button asChild className="w-full bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20">
+                        <Link href="/audit">Get Free Audit</Link>
                     </Button>
                   </nav>
                 </SheetContent>

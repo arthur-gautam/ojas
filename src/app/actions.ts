@@ -88,3 +88,72 @@ export async function submitContactForm(prevState: any, formData: FormData) {
         return { message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
+
+const auditFormSchema = z.object({
+  companyName: z.string().min(2, 'Company name is required'),
+  website: z.string().url('Please enter a valid URL'),
+  contactName: z.string().min(2, 'Contact name is required'),
+  contactEmail: z.string().email('Please enter a valid email'),
+  
+  primaryGoals: z.array(z.string()).min(1, 'Please select at least one goal'),
+  targetAudience: z.string().min(20, 'Please describe your target audience in at least 20 characters'),
+  
+  topCompetitors: z.string().min(3, 'Please list at least one competitor'),
+  uniqueSellingProposition: z.string().min(20, 'Please describe your USP in at least 20 characters'),
+  
+  currentMarketingChannels: z.array(z.string()).min(1, 'Please select at least one channel'),
+  successfulMarketingActivities: z.string().optional(),
+  
+  biggestMarketingChallenge: z.string().min(20, 'Please describe your biggest challenge in at least 20 characters'),
+  
+  monthlyMarketingBudget: z.string().min(1, 'Please select a budget range'),
+  
+  keyPerformanceIndicators: z.string().min(10, 'Please list the most important KPIs for you'),
+  
+  internalMarketingTeamSize: z.string().min(1, 'Please select your team size'),
+  usedMarketingAgenciesBefore: z.enum(['yes', 'no']),
+  
+  toolsAndPlatforms: z.string().optional(),
+  
+  customerLifetimeValue: z.string().optional(),
+  
+  anythingElse: z.string().optional(),
+  
+  howYouHeard: z.string().optional(),
+
+  preferredContactTime: z.string().min(1, 'Please select a preferred time'),
+});
+
+export async function submitAuditForm(prevState: any, formData: FormData) {
+    const { firestore } = initializeFirebase();
+    
+    // Manually construct the object for safeParse because of array fields
+    const objectToValidate = {
+        ...Object.fromEntries(formData.entries()),
+        primaryGoals: formData.getAll('primaryGoals'),
+        currentMarketingChannels: formData.getAll('currentMarketingChannels'),
+    };
+    
+    const validatedFields = auditFormSchema.safeParse(objectToValidate);
+
+    if (!validatedFields.success) {
+        console.log(validatedFields.error.flatten().fieldErrors);
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Please correct the errors and try again.",
+        };
+    }
+
+    try {
+        const submissionsCollection = collection(firestore, 'auditSubmissions');
+        await addDoc(submissionsCollection, {
+            ...validatedFields.data,
+            submissionDate: serverTimestamp(),
+        });
+        
+        return { success: true, message: "Thank you for your submission! We'll be in touch soon to schedule your free audit.", errors: {} };
+    } catch (error) {
+        console.error("Audit Form Error:", error);
+        return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
+    }
+}

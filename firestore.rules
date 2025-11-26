@@ -1,3 +1,4 @@
+
 /**
  * Core Philosophy:
  * This ruleset implements a Role-Based Access Control (RBAC) model. The primary
@@ -5,16 +6,17 @@
  * `/roles_admin` collection. This single check grants comprehensive read, update,
  * and delete permissions across all business-critical data collections.
  *
- * For data ingestion from the public website (contact forms and chatbot sessions),
- * the rules are intentionally permissive on creation to allow anonymous and
- * unauthenticated users to submit data, while strictly locking down all other
- * access to admins only.
+ * For data ingestion from the public website (contact forms, audit forms, and
+ * chatbot sessions), the rules are intentionally permissive on creation to allow
+ * anonymous and unauthenticated users to submit data, while strictly locking
+ * down all other access to admins only.
  *
  * Data Structure:
  * The data is organized into distinct top-level collections for different
  * business functions:
  * - /roles_admin: A locked-down collection acting as an admin user directory.
  * - /contactFormSubmissions: A public-write collection for website inquiries.
+ * - /auditSubmissions: A public-write collection for detailed audit requests.
  * - /chatbotSessions: A collection to store chat conversations, which can be
  *   initiated by anonymously authenticated users.
  * - /chatbotSessions/{sessionId}/chatMessages: A subcollection for individual
@@ -27,9 +29,9 @@
  * - Client-Side Writes to Roles Disabled: To prevent privilege escalation, the
  *   `/roles_admin` collection is made completely read-only from the client.
  *   Admins must be managed through the Firebase Console or a trusted server environment.
- * - Public "Inboxes": The `/contactFormSubmissions` collection allows any user
- *   (even unauthenticated) to create documents, functioning as a secure drop-box.
- *   All other access is denied to non-admins.
+ * - Public "Inboxes": The `/contactFormSubmissions` and `/auditSubmissions`
+ *   collections allow any user (even unauthenticated) to create documents,
+ *   functioning as secure drop-boxes. All other access is denied to non-admins.
  * - Anonymous User Ownership: Chat sessions and messages are secured to the
  *   anonymously authenticated user who created them, ensuring users can only
  *   interact with their own chat. Admins retain full oversight.
@@ -118,6 +120,21 @@ service cloud.firestore {
       allow create: if true;
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description
+     *   Stores detailed audit form submissions. This collection also acts as
+     *   a public "inbox" for more complex data. Only admins can access the data
+     *   after submission.
+     * @path /auditSubmissions/{auditSubmissionId}
+     * @allow (create) An unauthenticated website visitor submits the audit form.
+     * @deny (get, list, update, delete) Non-admin access is fully restricted.
+     * @principle Secures detailed business data while allowing public submission.
+     */
+    match /auditSubmissions/{auditSubmissionId} {
+      allow get, list, update, delete: if isAdmin();
+      allow create: if true;
     }
 
     /**
