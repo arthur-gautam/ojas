@@ -14,7 +14,7 @@ const navItems = [
   { name: 'Services', href: '/#services' },
   { name: 'About', href: '/#process' },
   { name: 'Case Studies', href: '/#case-studies' },
-  { name: 'Blog', href: '/#blog' },
+  { name: 'Blog', href: '#blog' },
   { name: 'Contact', href: '/#contact' },
 ];
 
