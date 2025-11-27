@@ -21,6 +21,8 @@
  *   initiated by anonymously authenticated users.
  * - /chatbotSessions/{sessionId}/chatMessages: A subcollection for individual
  *   messages, inheriting access from its parent session.
+ * - /bookings: A public-write collection for new appointments.
+ * - /adminSettings: A read-only collection for public booking configurations.
  *
  * Key Security Decisions:
  * - Admin Privilege via Document Existence: A user is considered an admin if a
@@ -29,7 +31,7 @@
  * - Client-Side Writes to Roles Disabled: To prevent privilege escalation, the
  *   `/roles_admin` collection is made completely read-only from the client.
  *   Admins must be managed through the Firebase Console or a trusted server environment.
- * - Public "Inboxes": The `/contactFormSubmissions` and `/auditSubmissions`
+ * - Public "Inboxes": The `/contactFormSubmissions`, `/auditSubmissions`, and `/bookings`
  *   collections allow any user (even unauthenticated) to create documents,
  *   functioning as secure drop-boxes. All other access is denied to non-admins.
  * - Anonymous User Ownership: Chat sessions and messages are secured to the
@@ -170,6 +172,36 @@ service cloud.firestore {
       allow create: if (isAdmin() || isSessionOwner(chatbotSessionId)) && request.resource.data.chatbotSessionId == chatbotSessionId;
       allow update: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
       allow delete: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
+    }
+    
+    /**
+     * @description
+     *   Stores all appointment bookings. This collection allows anyone to
+     *   create a booking, but all other operations are restricted to admins.
+     *   This ensures clients can schedule appointments while maintaining data privacy.
+     * @path /bookings/{bookingId}
+     * @allow (create) Any user can create a new booking.
+     * @deny (get, list, update, delete) Non-admin access is fully restricted.
+     * @principle Secures client booking data while allowing public submission.
+     */
+    match /bookings/{bookingId} {
+      allow get, list, update, delete: if isAdmin();
+      allow create: if true;
+    }
+
+    /**
+     * @description
+     *   Stores the configuration for the booking system, such as working hours
+     *   and buffer times. This data is publicly readable so the client-side
+     *   UI can display correct availability, but only admins can modify it.
+     * @path /adminSettings/{settingsId}
+     * @allow (get, list) Any user can read the booking configuration.
+     * @deny (create, update, delete) Only admins can change settings.
+     * @principle Allows public read for UI configuration while securing settings.
+     */
+    match /adminSettings/{settingsId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
     }
   }
 }

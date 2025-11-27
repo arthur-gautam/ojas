@@ -162,6 +162,62 @@
         "preferredContactTime",
         "submissionDate"
       ]
+    },
+     "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a single booking/appointment scheduled by a user.",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the person booking." },
+        "email": { "type": "string", "description": "Email address of the person booking.", "format": "email" },
+        "phone": { "type": "string", "description": "Optional phone number." },
+        "meetingType": { "type": "string", "description": "Purpose of the meeting (e.g., Consultation, Demo)." },
+        "notes": { "type": "string", "description": "Additional notes from the user." },
+        "startTime": { "type": "string", "description": "The scheduled start time of the meeting in ISO 8601 format.", "format": "date-time" },
+        "endTime": { "type": "string", "description": "The scheduled end time of the meeting in ISO 8601 format.", "format": "date-time" },
+        "timezone": { "type": "string", "description": "The timezone the booking was made in (e.g., 'America/New_York')." },
+        "duration": { "type": "number", "description": "Duration of the meeting in minutes (e.g., 15, 30, 60)." },
+        "status": { "type": "string", "description": "The current status of the booking.", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "createdAt": { "type": "string", "description": "Timestamp when the booking was created.", "format": "date-time" },
+        "updatedAt": { "type": "string", "description": "Timestamp when the booking was last updated.", "format": "date-time" }
+      },
+      "required": ["name", "email", "meetingType", "startTime", "endTime", "timezone", "duration", "status", "createdAt"]
+    },
+    "AdminSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdminSetting",
+      "type": "object",
+      "description": "Configuration settings for the booking system, managed by an admin.",
+      "properties": {
+        "workingHours": {
+          "type": "array",
+          "description": "Admin's weekly availability.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "string", "enum": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]},
+              "slots": { "type": "array", "items": { "type": "string", "pattern": "^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$" } }
+            }
+          }
+        },
+        "bufferTime": { "type": "number", "description": "Buffer time in minutes between meetings." },
+        "blackoutDates": { "type": "array", "description": "Specific dates the admin is unavailable.", "items": { "type": "string", "format": "date" } },
+        "minBookingTime": { "type": "number", "description": "Minimum hours in advance a user can book." },
+        "maxBookingTime": { "type": "number", "description": "Maximum days in advance a user can book." }
+      }
+    },
+    "TimeSlot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TimeSlot",
+      "type": "object",
+      "description": "Represents an available time slot for booking.",
+      "properties": {
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "isBooked": { "type": "boolean" }
+      },
+      "required": ["startTime", "endTime", "isBooked"]
     }
   },
   "auth": {
@@ -219,8 +275,26 @@
           "description": "Collection to store admin roles. The existence of a document with a user's UID in this collection grants admin privileges.",
           "params": [{ "name": "userId", "description": "The Firebase UID of the admin user." }]
         }
+      },
+       {
+        "path": "/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": { "$ref": "#/backend/entities/Booking" },
+          "description": "Stores all appointment bookings. Publicly writable to create, but read/update/delete are restricted to admins.",
+          "params": [{ "name": "bookingId", "description": "Unique identifier for the booking." }]
+        }
+      },
+      {
+        "path": "/adminSettings/{settingsId}",
+        "definition": {
+          "entityName": "AdminSetting",
+          "schema": { "$ref": "#/backend/entities/AdminSetting" },
+          "description": "Stores booking system configurations. Only admins can write; all users can read.",
+          "params": [{ "name": "settingsId", "description": "Should be a singleton, e.g., 'global'." }]
+        }
       }
     ],
-    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions`, `auditSubmissions`, and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism."
+    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions`, `auditSubmissions`, and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism. The new booking system follows this pattern by separating `bookings` from `adminSettings`, each with its own specific security requirements."
   }
 }
