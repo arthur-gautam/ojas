@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useActionState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import { add, format, set, isBefore, isToday } from 'date-fns';
 import { useFirebase, useFirestore, useMemoFirebase } from '@/firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { doc } from 'firebase/firestore';
+import { useActionState } from 'react';
 
 import { submitBooking } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -136,36 +137,13 @@ function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selecte
     
     const { formState: { isSubmitting } } = form;
 
-    const handleSubmit = (values: Omit<BookingFormValues, 'startTime' | 'endTime' | 'timezone' | 'duration'>) => {
-        const [hour, minute] = selectedTime.split(':');
-        const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
-        const endTime = add(startTime, { minutes: MEETING_DURATION });
-        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-        const submissionData: BookingFormValues = {
-            ...values,
-            startTime: startTime.toISOString(),
-            endTime: endTime.toISOString(),
-            timezone,
-            duration: MEETING_DURATION,
-        };
-        
-        const formData = new FormData();
-        Object.entries(submissionData).forEach(([key, value]) => {
-             if (value !== undefined && value !== null) {
-                formData.append(key, value.toString());
-            }
-        });
-        
-        action(formData);
-    };
+    const [hour, minute] = selectedTime.split(':');
+    const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
+    const endTime = add(startTime, { minutes: MEETING_DURATION });
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     useEffect(() => {
         if (state?.success) {
-            const [hour, minute] = selectedTime.split(':');
-            const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
-            const endTime = add(startTime, { minutes: MEETING_DURATION });
-            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
             const fullBookingDetails = {
                 ...form.getValues(),
                 startTime: startTime.toISOString(),
@@ -181,11 +159,17 @@ function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selecte
                 description: state.message,
             });
         }
-    }, [state, onSubmit, toast, form, selectedDate, selectedTime]);
+    }, [state, onSubmit, toast, form, startTime, endTime, timezone]);
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+            <form action={action} className="space-y-6">
+                {/* Hidden fields to pass along booking time details */}
+                <input type="hidden" name="startTime" value={startTime.toISOString()} />
+                <input type="hidden" name="endTime" value={endTime.toISOString()} />
+                <input type="hidden" name="timezone" value={timezone} />
+                <input type="hidden" name="duration" value={MEETING_DURATION} />
+
                 <div className="grid sm:grid-cols-2 gap-4">
                     <FormField control={form.control} name="name" render={({ field }) => (
                         <FormItem>
@@ -403,5 +387,3 @@ export default function BookCallPage() {
         </>
     );
 }
-
-    
