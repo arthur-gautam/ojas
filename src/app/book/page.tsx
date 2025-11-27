@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useActionState } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,7 +36,7 @@ const bookingFormSchema = z.object({
   startTime: z.string(),
   endTime: z.string(),
   timezone: z.string(),
-  duration: z.number(),
+  duration: z.coerce.number(),
 });
 
 type BookingFormValues = z.infer<typeof bookingFormSchema>;
@@ -121,8 +121,8 @@ function TimeSlotSelector({ selectedDate, adminSettings, isLoading, onSlotSelect
 }
 
 function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selectedDate: Date, selectedTime: string, onBack: () => void, onSubmit: (data: any) => void }) {
-    const form = useForm<BookingFormValues>({
-        resolver: zodResolver(bookingFormSchema),
+    const form = useForm<Omit<BookingFormValues, 'startTime' | 'endTime' | 'timezone' | 'duration'>>({
+        resolver: zodResolver(bookingFormSchema.omit({ startTime: true, endTime: true, timezone: true, duration: true })),
         defaultValues: {
             name: '',
             email: '',
@@ -132,23 +132,57 @@ function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selecte
         },
     });
     
+    const [state, action] = useActionState(submitBooking, { success: false, message: null, errors: {} });
+    const { toast } = useToast();
+    
     const { formState: { isSubmitting } } = form;
 
-    const handleSubmit = (values: BookingFormValues) => {
+    const handleSubmit = (values: Omit<BookingFormValues, 'startTime' | 'endTime' | 'timezone' | 'duration'>) => {
         const [hour, minute] = selectedTime.split(':');
         const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
         const endTime = add(startTime, { minutes: MEETING_DURATION });
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-        const submissionData = {
+        const submissionData: BookingFormValues = {
             ...values,
             startTime: startTime.toISOString(),
             endTime: endTime.toISOString(),
             timezone,
             duration: MEETING_DURATION,
         };
-        onSubmit(submissionData);
+        
+        const formData = new FormData();
+        Object.entries(submissionData).forEach(([key, value]) => {
+             if (value !== undefined && value !== null) {
+                formData.append(key, value.toString());
+            }
+        });
+        
+        action(formData);
     };
+
+    useEffect(() => {
+        if (state?.success) {
+            const [hour, minute] = selectedTime.split(':');
+            const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
+            const endTime = add(startTime, { minutes: MEETING_DURATION });
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const fullBookingDetails = {
+                ...form.getValues(),
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                timezone,
+                duration: MEETING_DURATION,
+            };
+            onSubmit(fullBookingDetails);
+        } else if (state?.message) {
+            toast({
+                variant: 'destructive',
+                title: 'Oops! Something went wrong.',
+                description: state.message,
+            });
+        }
+    }, [state, onSubmit, toast, form, selectedDate, selectedTime]);
 
     return (
         <Form {...form}>
@@ -213,6 +247,7 @@ function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selecte
 }
 
 function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails: any, onBookAnother: () => void }) {
+    if (!bookingDetails) return null;
     return (
         <div className="text-center p-8">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
@@ -236,7 +271,6 @@ export default function BookCallPage() {
     }, [firestore]);
 
     const { data: adminSettings, isLoading: isLoadingSettings } = useDoc(adminSettingsRef);
-    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
     const { toast } = useToast();
 
     const [currentStep, setCurrentStep] = useState(1); // 1: Select Time, 2: Enter Details, 3: Confirmation
@@ -273,23 +307,10 @@ export default function BookCallPage() {
         setCurrentStep(1);
     }
     
-    const handleFormSubmit = async (data: BookingFormValues) => {
-        const formData = new FormData();
-        Object.entries(data).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) {
-                formData.append(key, value.toString());
-            }
-        });
-
-        const result = await submitBooking(null, formData);
-
-        if (result.success) {
-            setLastBooking(data);
-            setCurrentStep(3);
-            toast({ title: 'Success!', description: result.message });
-        } else {
-            toast({ variant: 'destructive', title: 'Oops!', description: result.message });
-        }
+    const handleFormSubmit = (data: BookingFormValues) => {
+        setLastBooking(data);
+        setCurrentStep(3);
+        toast({ title: 'Success!', description: "Your booking has been confirmed." });
     };
     
     const handleBookAnother = () => {
