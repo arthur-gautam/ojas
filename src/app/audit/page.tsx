@@ -163,19 +163,19 @@ export default function AuditPage() {
                                 </div>
                                <CardTitle className="text-3xl font-headline">Thank You!</CardTitle>
                                <CardDescription className="text-lg text-muted-foreground pt-2">
-                                   Your audit request has been submitted successfully. Our team will review your information and reach out within 24-48 hours to schedule your complimentary strategy session.
+                                   Your audit request has been submitted successfully. Our team will review your information and reach out within 24-48 hours.
                                </CardDescription>
                            </CardHeader>
                            <CardContent>
-                                <p className="mb-6">In the meantime, feel free to explore our case studies to see how we've helped other businesses succeed.</p>
+                                <p className="mb-6">Ready for the next step? Book a free consultation call with our experts now.</p>
                                <div className="flex gap-4 justify-center">
+                                    <Button asChild>
+                                        <Link href="/book">
+                                            <Calendar className="mr-2" /> Book a Strategy Call
+                                        </Link>
+                                    </Button>
                                     <Button asChild variant="outline">
                                         <Link href="/#case-studies">View Case Studies</Link>
-                                    </Button>
-                                    <Button asChild>
-                                        <a href="https://calendly.com" target="_blank" rel="noopener noreferrer">
-                                            <Calendar className="mr-2" /> Book a Call Now
-                                        </a>
                                     </Button>
                                </div>
                            </CardContent>
