@@ -33,8 +33,8 @@ const bookingFormSchema = z.object({
   phone: z.string().optional(),
   meetingType: z.string().min(1, 'Please select a meeting type'),
   notes: z.string().optional(),
-  startTime: z.string(),
-  endTime: z.string(),
+  startTime: z.string().datetime(),
+  endTime: z.string().datetime(),
   timezone: z.string(),
   duration: z.coerce.number(),
 });
@@ -175,7 +175,7 @@ function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selecte
                 duration: MEETING_DURATION,
             };
             onSubmit(fullBookingDetails);
-        } else if (state?.message) {
+        } else if (state?.message && !state.success) {
             toast({
                 variant: 'destructive',
                 title: 'Oops! Something went wrong.',
@@ -265,7 +265,7 @@ function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails:
 
 export default function BookCallPage() {
     const firestore = useFirestore();
-    const adminSettingsRef = useMemo(() => {
+    const adminSettingsRef = useMemoFirebase(() => {
         if (!firestore) return null;
         return doc(firestore, 'adminSettings', 'global');
     }, [firestore]);
@@ -282,10 +282,11 @@ export default function BookCallPage() {
     const maxBookableDate = add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime });
     
     const disabledDays = useMemo(() => {
-        const disabled = [{ before: today }];
+        const disabled: (Date | { before: Date })[] = [{ before: today }];
         const blackout = (adminSettings || DUMMY_ADMIN_SETTINGS).blackoutDates;
         if (blackout) {
-            disabled.push(...blackout.map((d: any) => new Date(d)));
+            // Ensure dates are parsed correctly, assuming YYYY-MM-DD string
+            disabled.push(...blackout.map((d: string) => new Date(d + 'T00:00:00')));
         }
         return disabled;
     }, [adminSettings, today]);
@@ -402,3 +403,5 @@ export default function BookCallPage() {
         </>
     );
 }
+
+    

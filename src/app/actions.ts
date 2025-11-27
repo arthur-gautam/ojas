@@ -4,8 +4,10 @@
 import { z } from "zod";
 import { chatbotGeneratesRelevantAnswers } from "@/ai/flows/chatbot-generates-relevant-answers";
 import { chatbotGathersExternalData } from "@/ai/flows/chatbot-gathers-external-data";
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const chatbotSchema = z.object({
   message: z.string(),
@@ -36,15 +38,21 @@ export async function askChatbot(prevState: any, formData: FormData) {
 
     if (chatbotSessionId) {
         const messagesRef = collection(firestore, 'chatbotSessions', chatbotSessionId, 'chatMessages');
-        await addDoc(messagesRef, {
+        addDoc(messagesRef, {
             senderType: 'user',
             messageText: message,
             timestamp: serverTimestamp(),
+        }).catch(e => {
+            const fpe = new FirestorePermissionError({path: messagesRef.path, operation: 'create', requestResourceData: {senderType: 'user', messageText: message}});
+            errorEmitter.emit('permission-error', fpe);
         });
-        await addDoc(messagesRef, {
+        addDoc(messagesRef, {
             senderType: 'bot',
             messageText: response.answer,
             timestamp: serverTimestamp(),
+        }).catch(e => {
+            const fpe = new FirestorePermissionError({path: messagesRef.path, operation: 'create', requestResourceData: {senderType: 'bot', messageText: response.answer}});
+            errorEmitter.emit('permission-error', fpe);
         });
     }
 
@@ -74,17 +82,21 @@ export async function submitContactForm(prevState: any, formData: FormData) {
             message: "Please correct the errors and try again.",
         };
     }
+    
+    const submissionData = {
+        ...validatedFields.data,
+        submissionDate: serverTimestamp(),
+    };
 
     try {
         const submissionsCollection = collection(firestore, 'contactFormSubmissions');
-        await addDoc(submissionsCollection, {
-            ...validatedFields.data,
-            submissionDate: serverTimestamp(),
-        });
+        await addDoc(submissionsCollection, submissionData);
         
         return { message: "Thank you for your message! We'll be in touch soon.", errors: {} };
     } catch (error) {
         console.error("Contact Form Error:", error);
+        const fpe = new FirestorePermissionError({path: 'contactFormSubmissions', operation: 'create', requestResourceData: submissionData });
+        errorEmitter.emit('permission-error', fpe);
         return { message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
@@ -143,17 +155,21 @@ export async function submitAuditForm(prevState: any, formData: FormData) {
             message: "Please correct the errors and try again.",
         };
     }
+    
+    const submissionData = {
+        ...validatedFields.data,
+        submissionDate: serverTimestamp(),
+    };
 
     try {
         const submissionsCollection = collection(firestore, 'auditSubmissions');
-        await addDoc(submissionsCollection, {
-            ...validatedFields.data,
-            submissionDate: serverTimestamp(),
-        });
+        await addDoc(submissionsCollection, submissionData);
         
         return { success: true, message: "Thank you for your submission! We'll be in touch soon to schedule your free audit.", errors: {} };
     } catch (error) {
         console.error("Audit Form Error:", error);
+        const fpe = new FirestorePermissionError({path: 'auditSubmissions', operation: 'create', requestResourceData: submissionData });
+        errorEmitter.emit('permission-error', fpe);
         return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
@@ -183,19 +199,27 @@ export async function submitBooking(prevState: any, formData: FormData) {
             message: "Please correct the errors and try again.",
         };
     }
+    
+    const submissionData = {
+        ...validatedFields.data,
+        status: 'pending', // default status
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+    };
 
     try {
         const bookingsCollection = collection(firestore, 'bookings');
-        await addDoc(bookingsCollection, {
-            ...validatedFields.data,
-            status: 'pending', // default status
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-        });
+        await addDoc(bookingsCollection, submissionData);
         
         return { success: true, message: "Booking confirmed! You will receive an email shortly.", errors: {} };
     } catch (error) {
         console.error("Booking Form Error:", error);
-        return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
+        const fpe = new FirestorePermissionError({path: 'bookings', operation: 'create', requestResourceData: submissionData });
+        // Manually trigger the error for development visibility
+        throw fpe;
+        // In a production scenario, you might return a generic error message
+        // return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
+
+    
