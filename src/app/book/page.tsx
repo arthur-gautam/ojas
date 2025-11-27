@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { add, format, set, isBefore, isToday } from 'date-fns';
-import { useFirestore } from '@/firebase/provider';
+import { useFirestore, useMemoFirebase } from '@/firebase';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { doc } from 'firebase/firestore';
 
@@ -264,7 +264,7 @@ function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails:
 }
 
 export default function BookCallPage() {
-    const firestore = useFirestore();
+    const { firestore } = useFirebase();
     const adminSettingsRef = useMemoFirebase(() => {
         if (!firestore) return null;
         return doc(firestore, 'adminSettings', 'global');
@@ -361,6 +361,7 @@ export default function BookCallPage() {
                         <div className="mb-6 border-b pb-4">
                             <h3 className="font-semibold">Selected Time:</h3>
                             <p className="text-primary font-bold text-lg">{format(selectedDate, 'EEEE, LLLL d, yyyy')} at {selectedTime}</p>
+
                             <p className="text-sm text-muted-foreground">Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
                         </div>
                         <BookingForm selectedDate={selectedDate} selectedTime={selectedTime} onBack={handleBackToScheduler} onSubmit={handleFormSubmit} />
@@ -403,5 +404,3 @@ export default function BookCallPage() {
         </>
     );
 }
-
-    
