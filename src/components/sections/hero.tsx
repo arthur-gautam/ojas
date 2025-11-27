@@ -44,7 +44,7 @@ export default function Hero() {
             </AnimatedWrapper>
             <AnimatedWrapper delay={400} className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
-                Start Your Journey
+                Book a Call
               </Button>
               <Button size="lg" variant="secondary" className="rounded-full bg-accent/20 text-white hover:bg-accent/30 transition-all hover:scale-105 px-8 border border-accent/30">
                 <PlayCircle className="mr-2 h-5 w-5" />
