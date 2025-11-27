@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import AnimatedWrapper from '@/components/ui/animated-wrapper';
 import { PlayCircle, Award, Users, BarChart } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 const trustBadges = [
   { icon: Users, text: '500+ Clients' },
@@ -43,8 +44,8 @@ export default function Hero() {
               </p>
             </AnimatedWrapper>
             <AnimatedWrapper delay={400} className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
-                Book a Call
+              <Button asChild size="lg" className="rounded-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:scale-105 px-8">
+                <Link href="/book">Book a Call</Link>
               </Button>
               <Button size="lg" variant="secondary" className="rounded-full bg-accent/20 text-white hover:bg-accent/30 transition-all hover:scale-105 px-8 border border-accent/30">
                 <PlayCircle className="mr-2 h-5 w-5" />

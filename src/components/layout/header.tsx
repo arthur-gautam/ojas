@@ -54,6 +54,9 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
+             <Button asChild className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-6 shadow-lg shadow-primary/20 transition-all hover:scale-105">
+                <Link href="/book">Book a Call</Link>
+            </Button>
             <Button asChild className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20 transition-all hover:scale-105">
                 <Link href="/audit">Get Free Audit</Link>
             </Button>
@@ -85,6 +88,9 @@ export default function Header() {
                         {item.name}
                       </Link>
                     ))}
+                     <Button asChild className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-6 shadow-lg shadow-primary/20">
+                        <Link href="/book">Book a Call</Link>
+                    </Button>
                     <Button asChild className="w-full bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 shadow-lg shadow-accent/20">
                         <Link href="/audit">Get Free Audit</Link>
                     </Button>
