@@ -5,7 +5,7 @@ import { z } from "zod";
 import { chatbotGeneratesRelevantAnswers } from "@/ai/flows/chatbot-generates-relevant-answers";
 import { chatbotGathersExternalData } from "@/ai/flows/chatbot-gathers-external-data";
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { initializeServerFirebase } from '@/firebase/server-init';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 
@@ -15,7 +15,7 @@ const chatbotSchema = z.object({
 });
 
 export async function askChatbot(prevState: any, formData: FormData) {
-  const { firestore } = initializeFirebase();
+  const { firestore } = initializeServerFirebase();
   const validatedFields = chatbotSchema.safeParse({
     message: formData.get("message"),
     chatbotSessionId: formData.get('chatbotSessionId'),
@@ -73,7 +73,7 @@ const contactSchema = z.object({
 });
 
 export async function submitContactForm(prevState: any, formData: FormData) {
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeServerFirebase();
     const validatedFields = contactSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
@@ -137,7 +137,7 @@ const auditFormSchema = z.object({
 });
 
 export async function submitAuditForm(prevState: any, formData: FormData) {
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeServerFirebase();
     
     // Manually construct the object for safeParse because of array fields
     const objectToValidate = {
@@ -188,7 +188,7 @@ const bookingSchema = z.object({
 
 
 export async function submitBooking(prevState: any, formData: FormData) {
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeServerFirebase();
     const validatedFields = bookingSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
@@ -221,5 +221,3 @@ export async function submitBooking(prevState: any, formData: FormData) {
         // return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
-
-    
