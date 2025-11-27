@@ -1,12 +1,20 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
-import { add, format, eachDayOfInterval, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isBefore, isToday, set } from 'date-fns';
+import { useActionState } from 'react-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { add, format, set, isBefore, isToday } from 'date-fns';
 import { useFirestore } from '@/firebase/provider';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { doc } from 'firebase/firestore';
 
-import { Calendar as CalendarIcon, Clock, Loader2, ChevronLeft, ChevronRight, CheckCircle, AlertCircle, X, User, Mail, Phone, Calendar as CalendarIconAlt, Edit3 } from 'lucide-react';
+import { submitBooking } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+
+import { Calendar as CalendarIcon, Clock, Loader2, ChevronLeft, ChevronRight, CheckCircle, User, Mail, Phone, Edit3, ArrowLeft } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import AnimatedWrapper from '@/components/ui/animated-wrapper';
@@ -14,9 +22,25 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
-// Dummy data for admin settings until the admin panel is built
-// We will fetch this from Firestore
+const bookingFormSchema = z.object({
+  name: z.string().min(2, 'Name is required'),
+  email: z.string().email('Please enter a valid email'),
+  phone: z.string().optional(),
+  meetingType: z.string().min(1, 'Please select a meeting type'),
+  notes: z.string().optional(),
+  startTime: z.string(),
+  endTime: z.string(),
+  timezone: z.string(),
+  duration: z.number(),
+});
+
+type BookingFormValues = z.infer<typeof bookingFormSchema>;
+
 const DUMMY_ADMIN_SETTINGS = {
   workingHours: [
     { day: 'Monday', slots: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'] },
@@ -30,6 +54,8 @@ const DUMMY_ADMIN_SETTINGS = {
   minBookingTime: 2, // hours in advance
   maxBookingTime: 30, // days in advance
 };
+
+const MEETING_DURATION = 30; // Default meeting duration in minutes
 
 function TimeSlotsSkeleton() {
     return (
@@ -50,7 +76,6 @@ function TimeSlotSelector({ selectedDate, adminSettings, isLoading, onSlotSelect
 
         if (!daySettings) return [];
         
-        // Filter out past time slots
         const now = new Date();
         const minBookingTime = add(now, { hours: adminSettings.minBookingTime || 2 });
 
@@ -95,6 +120,113 @@ function TimeSlotSelector({ selectedDate, adminSettings, isLoading, onSlotSelect
     );
 }
 
+function BookingForm({ selectedDate, selectedTime, onBack, onSubmit }: { selectedDate: Date, selectedTime: string, onBack: () => void, onSubmit: (data: any) => void }) {
+    const form = useForm<BookingFormValues>({
+        resolver: zodResolver(bookingFormSchema),
+        defaultValues: {
+            name: '',
+            email: '',
+            phone: '',
+            meetingType: 'consultation',
+            notes: '',
+        },
+    });
+    
+    const { formState: { isSubmitting } } = form;
+
+    const handleSubmit = (values: BookingFormValues) => {
+        const [hour, minute] = selectedTime.split(':');
+        const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
+        const endTime = add(startTime, { minutes: MEETING_DURATION });
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const submissionData = {
+            ...values,
+            startTime: startTime.toISOString(),
+            endTime: endTime.toISOString(),
+            timezone,
+            duration: MEETING_DURATION,
+        };
+        onSubmit(submissionData);
+    };
+
+    return (
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+                <div className="grid sm:grid-cols-2 gap-4">
+                    <FormField control={form.control} name="name" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Full Name</FormLabel>
+                            <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl><Input placeholder="john@example.com" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
+                </div>
+                <FormField control={form.control} name="phone" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Phone Number (Optional)</FormLabel>
+                        <FormControl><Input placeholder="+1 (555) 123-4567" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )} />
+                <FormField control={form.control} name="meetingType" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Purpose of Meeting</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select a purpose" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="consultation">Initial Consultation</SelectItem>
+                                <SelectItem value="demo">Product Demo</SelectItem>
+                                <SelectItem value="support">Support Request</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                )} />
+                <FormField control={form.control} name="notes" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Additional Notes (Optional)</FormLabel>
+                        <FormControl><Textarea placeholder="Anything else we should know?" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )} />
+
+                <div className="flex flex-col-reverse sm:flex-row gap-4">
+                    <Button type="button" variant="outline" onClick={onBack}>
+                        <ArrowLeft className="mr-2" /> Back
+                    </Button>
+                    <Button type="submit" className="flex-1" disabled={isSubmitting}>
+                        {isSubmitting ? <><Loader2 className="mr-2 animate-spin" />Confirming...</> : 'Confirm Booking'}
+                    </Button>
+                </div>
+            </form>
+        </Form>
+    );
+}
+
+function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails: any, onBookAnother: () => void }) {
+    return (
+        <div className="text-center p-8">
+            <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+            <h3 className="font-headline text-2xl font-bold">Booking Confirmed!</h3>
+            <p className="text-muted-foreground mt-2 mb-6">A confirmation email has been sent to you.</p>
+            <Card className="text-left p-4 bg-secondary/50">
+                <p><strong>What:</strong> {bookingDetails.duration} Minute Meeting</p>
+                <p><strong>When:</strong> {format(new Date(bookingDetails.startTime), 'EEEE, LLLL d, yyyy')} at {format(new Date(bookingDetails.startTime), 'p')}</p>
+                <p><strong>Timezone:</strong> {bookingDetails.timezone}</p>
+            </Card>
+            <Button onClick={onBookAnother} className="mt-8">Book Another Appointment</Button>
+        </div>
+    )
+}
 
 export default function BookCallPage() {
     const firestore = useFirestore();
@@ -104,17 +236,22 @@ export default function BookCallPage() {
     }, [firestore]);
 
     const { data: adminSettings, isLoading: isLoadingSettings } = useDoc(adminSettingsRef);
+    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
+    const { toast } = useToast();
 
+    const [currentStep, setCurrentStep] = useState(1); // 1: Select Time, 2: Enter Details, 3: Confirmation
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [selectedTime, setSelectedTime] = useState<string | undefined>(undefined);
-    
+    const [lastBooking, setLastBooking] = useState<any>(null);
+
     const today = new Date();
-    const maxBookableDate = add(today, { days: adminSettings?.maxBookingTime || 30 });
+    const maxBookableDate = add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime });
     
     const disabledDays = useMemo(() => {
         const disabled = [{ before: today }];
-        if (adminSettings?.blackoutDates) {
-            disabled.push(...adminSettings.blackoutDates.map((d: any) => new Date(d)));
+        const blackout = (adminSettings || DUMMY_ADMIN_SETTINGS).blackoutDates;
+        if (blackout) {
+            disabled.push(...blackout.map((d: any) => new Date(d)));
         }
         return disabled;
     }, [adminSettings, today]);
@@ -123,9 +260,97 @@ export default function BookCallPage() {
         if (date) {
             if (isBefore(date, today) && !isToday(date)) return;
             setSelectedDate(date);
-            setSelectedTime(undefined); // Reset time when date changes
+            setSelectedTime(undefined);
         }
     }
+
+    const handleTimeSelect = (time: string) => {
+        setSelectedTime(time);
+        setCurrentStep(2);
+    }
+
+    const handleBackToScheduler = () => {
+        setCurrentStep(1);
+    }
+    
+    const handleFormSubmit = async (data: BookingFormValues) => {
+        const formData = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+                formData.append(key, value.toString());
+            }
+        });
+
+        const result = await submitBooking(null, formData);
+
+        if (result.success) {
+            setLastBooking(data);
+            setCurrentStep(3);
+            toast({ title: 'Success!', description: result.message });
+        } else {
+            toast({ variant: 'destructive', title: 'Oops!', description: result.message });
+        }
+    };
+    
+    const handleBookAnother = () => {
+        setCurrentStep(1);
+        setSelectedDate(undefined);
+        setSelectedTime(undefined);
+        setLastBooking(null);
+    }
+
+
+    const renderStep = () => {
+        switch (currentStep) {
+            case 1:
+                return (
+                    <div className="grid md:grid-cols-2">
+                        <div className="p-6 flex justify-center border-b md:border-b-0 md:border-r">
+                            <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={handleDateSelect}
+                                disabled={disabledDays}
+                                toDate={maxBookableDate}
+                                className="rounded-md"
+                            />
+                        </div>
+                        <div className="p-6 bg-secondary/50">
+                            <h3 className="font-semibold text-lg mb-4 text-center">
+                                {selectedDate ? format(selectedDate, 'EEEE, LLLL d') : 'Available Times'}
+                            </h3>
+                            <TimeSlotSelector 
+                                selectedDate={selectedDate}
+                                adminSettings={adminSettings || DUMMY_ADMIN_SETTINGS}
+                                isLoading={isLoadingSettings}
+                                onSlotSelect={handleTimeSelect}
+                                selectedSlot={selectedTime}
+                            />
+                        </div>
+                    </div>
+                );
+            case 2:
+                if (!selectedDate || !selectedTime) {
+                    setCurrentStep(1); // Should not happen, but as a safeguard
+                    return null;
+                }
+                return (
+                    <div className="p-8">
+                        <div className="mb-6 border-b pb-4">
+                            <h3 className="font-semibold">Selected Time:</h3>
+                            <p className="text-primary font-bold text-lg">{format(selectedDate, 'EEEE, LLLL d, yyyy')} at {selectedTime}</p>
+                            <p className="text-sm text-muted-foreground">Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+                        </div>
+                        <BookingForm selectedDate={selectedDate} selectedTime={selectedTime} onBack={handleBackToScheduler} onSubmit={handleFormSubmit} />
+                    </div>
+                );
+            case 3:
+                return <ConfirmationScreen bookingDetails={lastBooking} onBookAnother={handleBookAnother} />
+            default:
+                return null;
+        }
+    }
+
 
     return (
         <>
@@ -134,40 +359,19 @@ export default function BookCallPage() {
                 <div className="container mx-auto px-4">
                     <AnimatedWrapper>
                         <Card className="max-w-4xl w-full mx-auto shadow-2xl overflow-hidden">
-                            <CardHeader className="text-center border-b">
-                                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <CalendarIcon className="w-12 h-12 text-primary" />
-                                </div>
-                                <CardTitle className="text-3xl font-headline">Book a Consultation</CardTitle>
-                                <CardDescription className="text-lg text-muted-foreground pt-2">
-                                    Select a date and time that works for you.
-                                </CardDescription>
-                            </CardHeader>
+                            {currentStep < 3 && (
+                                <CardHeader className="text-center border-b">
+                                    <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <CalendarIcon className="w-12 h-12 text-primary" />
+                                    </div>
+                                    <CardTitle className="text-3xl font-headline">Book a Consultation</CardTitle>
+                                    <CardDescription className="text-lg text-muted-foreground pt-2">
+                                        {currentStep === 1 ? 'Select a date and time that works for you.' : 'Please provide your details to confirm.'}
+                                    </CardDescription>
+                                </CardHeader>
+                            )}
                             <CardContent className="p-0">
-                                <div className="grid md:grid-cols-2">
-                                    <div className="p-6 flex justify-center">
-                                        <Calendar
-                                            mode="single"
-                                            selected={selectedDate}
-                                            onSelect={handleDateSelect}
-                                            disabled={disabledDays}
-                                            toDate={maxBookableDate}
-                                            className="rounded-md"
-                                        />
-                                    </div>
-                                    <div className="p-6 border-l bg-secondary/50">
-                                        <h3 className="font-semibold text-lg mb-4 text-center">
-                                            {selectedDate ? format(selectedDate, 'EEEE, LLLL d') : 'Available Times'}
-                                        </h3>
-                                        <TimeSlotSelector 
-                                            selectedDate={selectedDate}
-                                            adminSettings={adminSettings || DUMMY_ADMIN_SETTINGS}
-                                            isLoading={isLoadingSettings}
-                                            onSlotSelect={setSelectedTime}
-                                            selectedSlot={selectedTime}
-                                        />
-                                    </div>
-                                </div>
+                                {renderStep()}
                             </CardContent>
                         </Card>
                     </AnimatedWrapper>

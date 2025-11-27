@@ -157,3 +157,45 @@ export async function submitAuditForm(prevState: any, formData: FormData) {
         return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
+
+const bookingSchema = z.object({
+  name: z.string().min(2, 'Name is required'),
+  email: z.string().email('Please enter a valid email'),
+  phone: z.string().optional(),
+  meetingType: z.string().min(1, 'Please select a meeting type'),
+  notes: z.string().optional(),
+  startTime: z.string().datetime(),
+  endTime: z.string().datetime(),
+  timezone: z.string(),
+  duration: z.coerce.number(),
+});
+
+
+export async function submitBooking(prevState: any, formData: FormData) {
+    const { firestore } = initializeFirebase();
+    const validatedFields = bookingSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        console.error(validatedFields.error);
+        return {
+            success: false,
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "Please correct the errors and try again.",
+        };
+    }
+
+    try {
+        const bookingsCollection = collection(firestore, 'bookings');
+        await addDoc(bookingsCollection, {
+            ...validatedFields.data,
+            status: 'pending', // default status
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        });
+        
+        return { success: true, message: "Booking confirmed! You will receive an email shortly.", errors: {} };
+    } catch (error) {
+        console.error("Booking Form Error:", error);
+        return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
+    }
+}
