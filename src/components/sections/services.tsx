@@ -38,7 +38,7 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="py-16 sm:py-24 bg-background">
+    <section id="services" className="py-16 sm:py-24 surreal-gradient">
       <div className="container mx-auto px-4">
         <AnimatedWrapper>
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-center text-foreground">
