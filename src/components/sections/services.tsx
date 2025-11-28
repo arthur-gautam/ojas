@@ -51,21 +51,23 @@ export default function Services() {
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
             <AnimatedWrapper key={index} delay={index * 100}>
-              <Card className="h-full group hover:shadow-xl hover:-translate-y-2 transition-all duration-300 hover:border-primary bg-card">
-                <CardHeader className="flex flex-row items-center gap-4">
-                  <div className="p-3 bg-primary/10 rounded-lg text-primary">
-                    <service.icon className="h-8 w-8 transition-transform duration-300 group-hover:scale-110" />
-                  </div>
-                  <CardTitle className="font-headline text-xl text-foreground">{service.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground mb-4">{service.description}</p>
-                   <Link href="#" className="font-semibold text-primary inline-flex items-center group/link">
-                    Learn More
-                    <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1" />
-                   </Link>
-                </CardContent>
-              </Card>
+              <div className="glowing-border-wrapper h-full">
+                <Card className="h-full group glowing-border-content">
+                  <CardHeader className="flex flex-row items-center gap-4">
+                    <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                      <service.icon className="h-8 w-8 transition-transform duration-300 group-hover:scale-110" />
+                    </div>
+                    <CardTitle className="font-headline text-xl text-foreground">{service.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground mb-4">{service.description}</p>
+                     <Link href="#" className="font-semibold text-primary inline-flex items-center group/link">
+                      Learn More
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1" />
+                     </Link>
+                  </CardContent>
+                </Card>
+              </div>
             </AnimatedWrapper>
           ))}
         </div>

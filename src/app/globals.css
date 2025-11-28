@@ -110,4 +110,39 @@
   .video-fade-in {
     animation: video-fade-in-anim 1s ease-in;
   }
+
+  @keyframes glowing-border-anim {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .glowing-border-wrapper {
+    @apply relative p-[2px] overflow-hidden rounded-lg;
+  }
+
+  .glowing-border-wrapper::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    z-index: 0;
+    @apply bg-background;
+    background-image: conic-gradient(
+      from 180deg at 50% 50%,
+      hsla(var(--primary) / 0.3),
+      hsla(var(--accent) / 0.3),
+      hsla(var(--primary) / 0.3)
+    );
+    animation: glowing-border-anim 4s linear infinite;
+  }
+
+  .glowing-border-content {
+     @apply relative z-10;
+  }
 }
