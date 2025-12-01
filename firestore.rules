@@ -23,6 +23,7 @@
  *   messages, inheriting access from its parent session.
  * - /bookings: A public-write collection for new appointments.
  * - /adminSettings: A read-only collection for public booking configurations.
+ * - /mail: A server-only write collection for triggering emails.
  *
  * Key Security Decisions:
  * - Admin Privilege via Document Existence: A user is considered an admin if a
@@ -37,6 +38,9 @@
  * - Anonymous User Ownership: Chat sessions and messages are secured to the
  *   anonymously authenticated user who created them, ensuring users can only
  *   interact with their own chat. Admins retain full oversight.
+ * - Server-Only Email Trigger: The `/mail` collection is write-only for admins,
+ *   but in practice, should only be written to by trusted server code. This
+ *   prevents clients from sending arbitrary emails.
  *
  * Denormalization for Authorization:
  * The chatbot functionality relies on a denormalized `userIdentifier` field on
@@ -202,6 +206,21 @@ service cloud.firestore {
     match /adminSettings/{settingsId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description
+     *   Collection used by the "Trigger Email" Firebase Extension. Documents
+     *   written here are processed by the extension to send emails.
+     *   Access should be restricted to trusted server code (simulated via admin check).
+     * @path /mail/{mailId}
+     * @allow (create) Admin (server-side process) writes a new email document to the queue.
+     * @deny (get, list, update, delete) No client should ever be able to read or modify the email queue.
+     * @principle Secures the email sending mechanism from client-side abuse.
+     */
+    match /mail/{mailId} {
+      allow read, update, delete: if false;
+      allow create: if isAdmin(); // Should only be written by server-side code
     }
   }
 }

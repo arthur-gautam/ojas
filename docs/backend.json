@@ -221,6 +221,26 @@
         "isBooked": { "type": "boolean" }
       },
       "required": ["startTime", "endTime", "isBooked"]
+    },
+    "Mail": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mail",
+      "type": "object",
+      "description": "Defines the structure for an email document to be processed by the Firebase Trigger Email extension.",
+      "properties": {
+        "to": {
+          "type": "array",
+          "items": { "type": "string", "format": "email" }
+        },
+        "template": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "The name of the Handlebars template to use for the email." },
+            "data": { "type": "object", "description": "The data to pass to the Handlebars template." }
+          }
+        }
+      },
+      "required": ["to", "template"]
     }
   },
   "auth": {
@@ -296,8 +316,17 @@
           "description": "Stores booking system configurations. Only admins can write; all users can read.",
           "params": [{ "name": "settingsId", "description": "Should be a singleton, e.g., 'global'." }]
         }
+      },
+      {
+        "path": "/mail/{mailId}",
+        "definition": {
+          "entityName": "Mail",
+          "schema": { "$ref": "#/backend/entities/Mail" },
+          "description": "Collection used by the 'Trigger Email' Firebase Extension to send emails. Should only be written to by a trusted server process.",
+          "params": [{ "name": "mailId", "description": "Unique ID for the email document." }]
+        }
       }
     ],
-    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions`, `auditSubmissions`, and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism. The new booking system follows this pattern by separating `bookings` from `adminSettings`, each with its own specific security requirements."
+    "reasoning": "This Firestore structure is designed to support the Ojas Digitalis website's data storage needs, focusing on scalability, security, and ease of management. It incorporates key principles such as Authorization Independence (through denormalization), Structural Segregation (to maintain security posture), and clear Access Modeling (using standardized ownership and membership patterns).The structure is optimized for efficient data retrieval and secure access control based solely on `request.auth.uid`, avoiding complex `get()` calls in security rules.\n\n**Authorization Independence:** This is achieved by not relying on hierarchical `get()` calls in the security rules. Since the contact form submissions and chatbot data are not directly tied to user accounts, authorization is based on role-based access control (DBAC) stored in a dedicated `roles_admin` collection.  For this application, there is no hierarchical auth, so there isn't a need to denormalize data.\n\n**QAPs (Rules are not Filters):** The structural segregation ensures that list operations are secure. The `contactFormSubmissions`, `auditSubmissions`, and `chatbotSessions` collections can be listed securely because access is controlled based on the user's admin role (verified via `roles_admin` existence), not by filtering document contents. Similarly, `chatMessages` are secured under `chatbotSessions`.\n\n**Structural Segregation:** The structure maintains a clear separation of concerns by storing different types of data in distinct collections. This simplifies security rules and ensures that data with different access requirements are not mixed together. Admin roles are managed in a dedicated collection, ensuring a clear and auditable authorization mechanism. The new booking system follows this pattern by separating `bookings` from `adminSettings`, each with its own specific security requirements. The `/mail` collection is added for the email trigger extension, keeping it separate and secure."
   }
 }

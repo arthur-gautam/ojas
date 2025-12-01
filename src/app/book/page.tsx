@@ -119,11 +119,11 @@ function TimeSlotSelector({ selectedDate, adminSettings, isLoading, onSlotSelect
     );
 }
 
-function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
+function SubmitButton() {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" className="flex-1" disabled={pending || isSubmitting}>
-            {pending || isSubmitting ? <><Loader2 className="mr-2 animate-spin" />Confirming...</> : 'Confirm Booking'}
+        <Button type="submit" className="flex-1" disabled={pending}>
+            {pending ? <><Loader2 className="mr-2 animate-spin" />Confirming...</> : 'Confirm Booking'}
         </Button>
     )
 }
@@ -193,7 +193,7 @@ function BookingForm({ form, selectedDate, selectedTime, onBack, formAction }: {
                     <Button type="button" variant="outline" onClick={onBack}>
                         <ArrowLeft className="mr-2" /> Back
                     </Button>
-                    <SubmitButton isSubmitting={form.formState.isSubmitting} />
+                    <SubmitButton />
                 </div>
             </form>
         </Form>
@@ -219,7 +219,7 @@ function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails:
 
 export default function BookCallPage() {
     const { firestore } = useFirebase();
-    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
+    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {}, data: null });
     const { toast } = useToast();
     const [isClient, setIsClient] = useState(false);
 
@@ -269,14 +269,12 @@ export default function BookCallPage() {
     }, [adminSettings, today, isClient]);
     
     useEffect(() => {
-        if (state?.success) {
+        if (state?.success && state.data) {
             toast({ title: 'Success!', description: state.message || "Your booking has been confirmed." });
-            
-            const formValues = form.getValues();
-            setLastBooking(formValues);
+            setLastBooking(state.data);
             setCurrentStep(3);
             form.reset();
-        } else if (state?.message) {
+        } else if (state?.message && !state.success) {
             toast({
                 variant: 'destructive',
                 title: 'Oops! Something went wrong.',

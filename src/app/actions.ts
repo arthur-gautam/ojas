@@ -201,6 +201,8 @@ export async function submitBooking(prevState: any, formData: FormData) {
     
     const submissionData = {
         ...validatedFields.data,
+        title: `${validatedFields.data.duration} Minute Meeting with ${validatedFields.data.name}`,
+        user: validatedFields.data.email,
         status: 'pending', // default status
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -208,19 +210,30 @@ export async function submitBooking(prevState: any, formData: FormData) {
 
     try {
         const bookingsCollection = collection(firestore, 'bookings');
+        const mailCollection = collection(firestore, 'mail');
+        
+        // Save the booking
         await addDoc(bookingsCollection, submissionData);
-        
-        return { success: true, message: "Booking confirmed! You will receive an email shortly.", errors: {} };
-    } catch (error) {
-        console.error("Booking Form Error:", error);
-        
-        // In a development environment, you might want to emit a detailed error.
-        if (process.env.NODE_ENV === 'development') {
-            const fpe = new FirestorePermissionError({path: 'bookings', operation: 'create', requestResourceData: submissionData });
-            errorEmitter.emit('permission-error', fpe);
-        }
 
-        // For the user, return a generic but helpful error message.
-        return { success: false, message: "An unexpected error occurred while saving your booking. Please try again later.", errors: {} };
+        // Queue the confirmation email
+        await addDoc(mailCollection, {
+            to: [submissionData.email],
+            template: {
+                name: 'bookingConfirmation',
+                data: {
+                    name: submissionData.name,
+                    startTime: submissionData.startTime,
+                    duration: submissionData.duration,
+                    meetingType: submissionData.meetingType,
+                }
+            }
+        });
+        
+        return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: submissionData };
+    } catch (error) {
+        const err = error as Error;
+        console.error("Booking Form Error:", err);
+        
+        return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
     }
 }
