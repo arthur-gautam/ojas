@@ -214,10 +214,14 @@ export async function submitBooking(prevState: any, formData: FormData) {
         return { success: true, message: "Booking confirmed! You will receive an email shortly.", errors: {} };
     } catch (error) {
         console.error("Booking Form Error:", error);
-        const fpe = new FirestorePermissionError({path: 'bookings', operation: 'create', requestResourceData: submissionData });
-        // Manually trigger the error for development visibility
-        throw fpe;
-        // In a production scenario, you might return a generic error message
-        // return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
+        
+        // In a development environment, you might want to emit a detailed error.
+        if (process.env.NODE_ENV === 'development') {
+            const fpe = new FirestorePermissionError({path: 'bookings', operation: 'create', requestResourceData: submissionData });
+            errorEmitter.emit('permission-error', fpe);
+        }
+
+        // For the user, return a generic but helpful error message.
+        return { success: false, message: "An unexpected error occurred while saving your booking. Please try again later.", errors: {} };
     }
 }

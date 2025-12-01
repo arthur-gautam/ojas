@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useActionState, startTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { add, format, set, isBefore, isToday } from 'date-fns';
@@ -255,44 +255,50 @@ export default function BookCallPage() {
     });
     
     // Defer date calculation to client-side only
-    const today = useMemo(() => new Date(), [isClient]);
-    const maxBookableDate = useMemo(() => add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime }), [today, adminSettings]);
+    const today = useMemo(() => isClient ? new Date() : new Date(0), [isClient]);
+    const maxBookableDate = useMemo(() => isClient ? add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime }) : new Date(0), [today, adminSettings, isClient]);
     
     const disabledDays = useMemo(() => {
+        if (!isClient) return [{before: new Date(0)}];
         const disabled: (Date | { before: Date })[] = [{ before: today }];
         const blackout = (adminSettings || DUMMY_ADMIN_SETTINGS).blackoutDates;
         if (blackout) {
             disabled.push(...blackout.map((d: string) => new Date(d + 'T00:00:00')));
         }
         return disabled;
-    }, [adminSettings, today]);
+    }, [adminSettings, today, isClient]);
     
     useEffect(() => {
-        if (state.success) {
+        if (state?.success) {
             toast({ title: 'Success!', description: state.message || "Your booking has been confirmed." });
             
+            const formValues = form.getValues();
+            const [hour, minute] = selectedTime!.split(':');
+            const startTime = set(selectedDate!, { hours: parseInt(hour), minutes: parseInt(minute) });
+            const endTime = add(startTime, { minutes: MEETING_DURATION });
+
             const fullBookingDetails = {
-                ...form.getValues(),
-                startTime: form.getValues().startTime,
-                endTime: form.getValues().endTime,
-                timezone: form.getValues().timezone,
-                duration: form.getValues().duration,
+                ...formValues,
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                duration: MEETING_DURATION,
             };
             setLastBooking(fullBookingDetails);
             setCurrentStep(3);
             form.reset();
-        } else if (state.message) {
+        } else if (state?.message) {
             toast({
                 variant: 'destructive',
                 title: 'Oops! Something went wrong.',
                 description: state.message,
             });
         }
-    }, [state, toast, form]);
+    }, [state, toast, form, selectedDate, selectedTime]);
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
-            if (isBefore(date, today) && !isToday(date)) return;
+            if (isClient && isBefore(date, today) && !isToday(date)) return;
             setSelectedDate(date);
             setSelectedTime(undefined);
         }
@@ -365,7 +371,7 @@ export default function BookCallPage() {
                     return null;
                 }
                 return (
-                    <form action={(formData) => startTransition(() => formAction(formData))}>
+                     <form action={(formData) => startTransition(() => formAction(formData))}>
                         <div className="p-8">
                             <div className="mb-6 border-b pb-4">
                                 <h3 className="font-semibold">Selected Time:</h3>
