@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormProvider } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -136,7 +136,7 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     return (
-        <FormProvider {...form}>
+        <Form {...form}>
             <div className="space-y-6">
                 {/* Hidden fields to pass along booking time details */}
                 <input type="hidden" {...form.register("startTime")} value={startTime.toISOString()} />
@@ -197,7 +197,7 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
                     <SubmitButton isSubmitting={form.formState.isSubmitting} />
                 </div>
             </div>
-        </FormProvider>
+        </Form>
     );
 }
 
