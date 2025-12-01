@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useActionState } from 'react';
+import { useState, useMemo, useEffect, useActionState, startTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -220,16 +220,21 @@ function ConfirmationScreen({ bookingDetails, onBookAnother }: { bookingDetails:
 
 export default function BookCallPage() {
     const { firestore } = useFirebase();
+    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
+    const { toast } = useToast();
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
     const adminSettingsRef = useMemoFirebase(() => {
         if (!firestore) return null;
         return doc(firestore, 'adminSettings', 'global');
     }, [firestore]);
 
     const { data: adminSettings, isLoading: isLoadingSettings } = useDoc(adminSettingsRef);
-    const { toast } = useToast();
     
-    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
-
     const [currentStep, setCurrentStep] = useState(1); // 1: Select Time, 2: Enter Details, 3: Confirmation
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
     const [selectedTime, setSelectedTime] = useState<string | undefined>(undefined);
@@ -249,9 +254,10 @@ export default function BookCallPage() {
             duration: 0,
         },
     });
-
-    const today = new Date();
-    const maxBookableDate = add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime });
+    
+    // Defer date calculation to client-side only
+    const today = useMemo(() => new Date(), [isClient]);
+    const maxBookableDate = useMemo(() => add(today, { days: (adminSettings || DUMMY_ADMIN_SETTINGS).maxBookingTime }), [today, adminSettings]);
     
     const disabledDays = useMemo(() => {
         const disabled: (Date | { before: Date })[] = [{ before: today }];
@@ -264,15 +270,13 @@ export default function BookCallPage() {
     
     useEffect(() => {
         if (state.success) {
-            const values = form.getValues();
              const [hour, minute] = selectedTime!.split(':');
             const startTime = set(selectedDate!, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
-            const endTime = add(startTime, { minutes: MEETING_DURATION });
 
             setLastBooking({
-                ...values,
+                ...form.getValues(),
                 startTime: startTime.toISOString(),
-                endTime: endTime.toISOString(),
+                endTime: add(startTime, { minutes: MEETING_DURATION }).toISOString(),
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 duration: MEETING_DURATION
             });
@@ -313,6 +317,22 @@ export default function BookCallPage() {
     }
 
     const renderStep = () => {
+        if (!isClient) {
+            return (
+                <div className="grid md:grid-cols-2">
+                    <div className="p-6 flex justify-center border-b md:border-b-0 md:border-r">
+                       <Skeleton className="h-[300px] w-full" />
+                    </div>
+                    <div className="p-6 bg-secondary/50">
+                        <h3 className="font-semibold text-lg mb-4 text-center">
+                           Available Times
+                        </h3>
+                        <TimeSlotsSkeleton />
+                    </div>
+                </div>
+            );
+        }
+
         switch (currentStep) {
             case 1:
                 return (
@@ -347,7 +367,7 @@ export default function BookCallPage() {
                     return null;
                 }
                 return (
-                    <form action={form.handleSubmit(data => formAction(new FormData(document.querySelector('form')!)))}>
+                    <form action={(formData) => startTransition(() => formAction(formData))}>
                         <div className="p-8">
                             <div className="mb-6 border-b pb-4">
                                 <h3 className="font-semibold">Selected Time:</h3>
@@ -396,7 +416,3 @@ export default function BookCallPage() {
         </>
     );
 }
-
-    
-
-    
