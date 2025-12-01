@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useActionState, startTransition } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { add, format, set, isBefore, isToday } from 'date-fns';
@@ -128,7 +128,7 @@ function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
     )
 }
 
-function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, selectedDate: Date, selectedTime: string, onBack: () => void }) {
+function BookingForm({ form, selectedDate, selectedTime, onBack, formAction }: { form: any, selectedDate: Date, selectedTime: string, onBack: () => void, formAction: (payload: FormData) => void }) {
     const [hour, minute] = selectedTime.split(':');
     const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
     const endTime = add(startTime, { minutes: MEETING_DURATION });
@@ -136,7 +136,7 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
 
     return (
         <Form {...form}>
-            <div className="space-y-6">
+            <form action={formAction} className="space-y-6">
                 {/* Hidden fields to pass along booking time details */}
                 <input type="hidden" {...form.register("startTime")} value={startTime.toISOString()} />
                 <input type="hidden" {...form.register("endTime")} value={endTime.toISOString()} />
@@ -195,7 +195,7 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
                     </Button>
                     <SubmitButton isSubmitting={form.formState.isSubmitting} />
                 </div>
-            </div>
+            </form>
         </Form>
     );
 }
@@ -273,18 +273,7 @@ export default function BookCallPage() {
             toast({ title: 'Success!', description: state.message || "Your booking has been confirmed." });
             
             const formValues = form.getValues();
-            const [hour, minute] = selectedTime!.split(':');
-            const startTime = set(selectedDate!, { hours: parseInt(hour), minutes: parseInt(minute) });
-            const endTime = add(startTime, { minutes: MEETING_DURATION });
-
-            const fullBookingDetails = {
-                ...formValues,
-                startTime: startTime.toISOString(),
-                endTime: endTime.toISOString(),
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                duration: MEETING_DURATION,
-            };
-            setLastBooking(fullBookingDetails);
+            setLastBooking(formValues);
             setCurrentStep(3);
             form.reset();
         } else if (state?.message) {
@@ -294,7 +283,7 @@ export default function BookCallPage() {
                 description: state.message,
             });
         }
-    }, [state, toast, form, selectedDate, selectedTime]);
+    }, [state, toast, form]);
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
@@ -371,17 +360,15 @@ export default function BookCallPage() {
                     return null;
                 }
                 return (
-                     <form action={(formData) => startTransition(() => formAction(formData))}>
-                        <div className="p-8">
-                            <div className="mb-6 border-b pb-4">
-                                <h3 className="font-semibold">Selected Time:</h3>
-                                <p className="text-primary font-bold text-lg">{format(selectedDate, 'EEEE, LLLL d, yyyy')} at {selectedTime}</p>
+                    <div className="p-8">
+                        <div className="mb-6 border-b pb-4">
+                            <h3 className="font-semibold">Selected Time:</h3>
+                            <p className="text-primary font-bold text-lg">{format(selectedDate, 'EEEE, LLLL d, yyyy')} at {selectedTime}</p>
 
-                                <p className="text-sm text-muted-foreground">Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
-                            </div>
-                            <BookingForm form={form} selectedDate={selectedDate} selectedTime={selectedTime} onBack={handleBackToScheduler} />
+                            <p className="text-sm text-muted-foreground">Timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
                         </div>
-                    </form>
+                        <BookingForm form={form} selectedDate={selectedDate} selectedTime={selectedTime} onBack={handleBackToScheduler} formAction={(payload: FormData) => startTransition(() => formAction(payload))} />
+                    </div>
                 );
             case 3:
                 return <ConfirmationScreen bookingDetails={lastBooking} onBookAnother={handleBookAnother} />

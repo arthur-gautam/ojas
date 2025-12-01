@@ -192,7 +192,6 @@ export async function submitBooking(prevState: any, formData: FormData) {
     const validatedFields = bookingSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
-        console.error(validatedFields.error);
         return {
             success: false,
             errors: validatedFields.error.flatten().fieldErrors,
