@@ -21,7 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormProvider } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -136,9 +136,8 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     return (
-        <Form {...form}>
-            {/* We pass the server action to the form's `action` prop */}
-            <form className="space-y-6">
+        <FormProvider {...form}>
+            <div className="space-y-6">
                 {/* Hidden fields to pass along booking time details */}
                 <input type="hidden" {...form.register("startTime")} value={startTime.toISOString()} />
                 <input type="hidden" {...form.register("endTime")} value={endTime.toISOString()} />
@@ -197,8 +196,8 @@ function BookingForm({ form, selectedDate, selectedTime, onBack }: { form: any, 
                     </Button>
                     <SubmitButton isSubmitting={form.formState.isSubmitting} />
                 </div>
-            </form>
-        </Form>
+            </div>
+        </FormProvider>
     );
 }
 
@@ -265,8 +264,19 @@ export default function BookCallPage() {
     
     useEffect(() => {
         if (state.success) {
+            const values = form.getValues();
+             const [hour, minute] = selectedTime!.split(':');
+            const startTime = set(selectedDate!, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
+            const endTime = add(startTime, { minutes: MEETING_DURATION });
+
+            setLastBooking({
+                ...values,
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                duration: MEETING_DURATION
+            });
             setCurrentStep(3);
-            setLastBooking(form.getValues());
             toast({ title: 'Success!', description: "Your booking has been confirmed." });
             form.reset();
         } else if (state.message && !state.success) {
@@ -276,7 +286,7 @@ export default function BookCallPage() {
                 description: state.message,
             });
         }
-    }, [state, toast, form]);
+    }, [state, toast, form, selectedDate, selectedTime]);
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
@@ -337,7 +347,6 @@ export default function BookCallPage() {
                     return null;
                 }
                 return (
-                    // The form now wraps the content and uses formAction
                     <form action={form.handleSubmit(data => formAction(new FormData(document.querySelector('form')!)))}>
                         <div className="p-8">
                             <div className="mb-6 border-b pb-4">
@@ -387,5 +396,7 @@ export default function BookCallPage() {
         </>
     );
 }
+
+    
 
     
