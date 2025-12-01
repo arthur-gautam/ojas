@@ -222,7 +222,7 @@ export async function submitBooking(prevState: any, formData: FormData) {
                 name: 'bookingConfirmation',
                 data: {
                     name: submissionData.name,
-                    startTime: submissionData.startTime,
+                    startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
                     duration: submissionData.duration,
                     meetingType: submissionData.meetingType,
                 }

@@ -106,9 +106,7 @@ service cloud.firestore {
      */
     match /roles_admin/{userId} {
       allow get, list: if isAdmin();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     /**
@@ -122,10 +120,8 @@ service cloud.firestore {
      * @principle Allows public data submission while restricting data access to privileged roles.
      */
     match /contactFormSubmissions/{contactFormSubmissionId} {
-      allow get, list: if isAdmin();
+      allow get, list, update, delete: if isAdmin();
       allow create: if true;
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
     }
 
     /**
@@ -156,7 +152,7 @@ service cloud.firestore {
      * @principle Enforces ownership on creation and immutability of the owner link.
      */
     match /chatbotSessions/{chatbotSessionId} {
-      allow get, list, update, delete: if isAdmin() && resource != null;
+      allow get, list, update, delete: if isAdmin();
       allow create: if isSignedIn() && request.resource.data.userIdentifier == request.auth.uid;
     }
 
@@ -172,10 +168,7 @@ service cloud.firestore {
      * @principle Secures a subcollection by checking ownership on the parent document.
      */
     match /chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId} {
-      allow get, list: if isAdmin() || isSessionOwner(chatbotSessionId);
-      allow create: if (isAdmin() || isSessionOwner(chatbotSessionId)) && request.resource.data.chatbotSessionId == chatbotSessionId;
-      allow update: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
-      allow delete: if (isAdmin() || isSessionOwner(chatbotSessionId)) && resource != null;
+      allow get, list, create, update, delete: if isAdmin() || isSessionOwner(chatbotSessionId);
     }
     
     /**
