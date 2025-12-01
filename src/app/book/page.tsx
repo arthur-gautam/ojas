@@ -6,8 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { add, format, set, isBefore, isToday } from 'date-fns';
-import { useFirebase, useFirestore, useMemoFirebase } from '@/firebase';
-import { useDoc } from '@/firebase/firestore/use-doc';
+import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 import { submitBooking } from '@/app/actions';
@@ -270,27 +269,26 @@ export default function BookCallPage() {
     
     useEffect(() => {
         if (state.success) {
-             const [hour, minute] = selectedTime!.split(':');
-            const startTime = set(selectedDate!, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
-
-            setLastBooking({
+            toast({ title: 'Success!', description: state.message || "Your booking has been confirmed." });
+            
+            const fullBookingDetails = {
                 ...form.getValues(),
-                startTime: startTime.toISOString(),
-                endTime: add(startTime, { minutes: MEETING_DURATION }).toISOString(),
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                duration: MEETING_DURATION
-            });
+                startTime: form.getValues().startTime,
+                endTime: form.getValues().endTime,
+                timezone: form.getValues().timezone,
+                duration: form.getValues().duration,
+            };
+            setLastBooking(fullBookingDetails);
             setCurrentStep(3);
-            toast({ title: 'Success!', description: "Your booking has been confirmed." });
             form.reset();
-        } else if (state.message && !state.success) {
+        } else if (state.message) {
             toast({
                 variant: 'destructive',
                 title: 'Oops! Something went wrong.',
                 description: state.message,
             });
         }
-    }, [state, toast, form, selectedDate, selectedTime]);
+    }, [state, toast, form]);
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
