@@ -8,6 +8,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeServerFirebase } from '@/firebase/server-init';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
+import { format } from 'date-fns';
 
 const chatbotSchema = z.object({
   message: z.string(),
@@ -213,7 +214,7 @@ export async function submitBooking(prevState: any, formData: FormData) {
         const mailCollection = collection(firestore, 'mail');
         
         // Save the booking
-        await addDoc(bookingsCollection, submissionData);
+        const bookingRef = await addDoc(bookingsCollection, submissionData);
 
         // Queue the confirmation email
         await addDoc(mailCollection, {
@@ -229,7 +230,7 @@ export async function submitBooking(prevState: any, formData: FormData) {
             }
         });
         
-        return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: submissionData };
+        return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: { ...submissionData, id: bookingRef.id } };
     } catch (error) {
         const err = error as Error;
         console.error("Booking Form Error:", err);
