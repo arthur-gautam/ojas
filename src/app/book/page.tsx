@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useActionState } from 'react';
+import { useState, useMemo, useEffect, useActionState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -133,11 +133,10 @@ function BookingForm({ form, selectedDate, selectedTime, onBack, action }: { for
     const startTime = set(selectedDate, { hours: parseInt(hour, 10), minutes: parseInt(minute, 10) });
     const endTime = add(startTime, { minutes: MEETING_DURATION });
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
+    
     return (
         <Form {...form}>
             <form action={action} className="space-y-6">
-                {/* Hidden fields to pass along booking time details */}
                 <input type="hidden" {...form.register("startTime")} value={startTime.toISOString()} />
                 <input type="hidden" {...form.register("endTime")} value={endTime.toISOString()} />
                 <input type="hidden" {...form.register("timezone")} value={timezone} />
@@ -223,8 +222,8 @@ export default function BookCallPage() {
     const { toast } = useToast();
     const [isClient, setIsClient] = useState(false);
 
-    const [state, formAction] = useActionState(submitBooking, { success: false });
-
+    const [state, formAction] = useActionState(submitBooking, { success: false, message: null, errors: {} });
+    
     useEffect(() => {
         setIsClient(true);
     }, []);
@@ -259,7 +258,7 @@ export default function BookCallPage() {
         if (state.message) {
             if (state.success) {
                 toast({ title: 'Success!', description: state.message });
-                setCurrentStep(3); // Move to confirmation step
+                setCurrentStep(3);
                 form.reset();
             } else {
                 toast({
