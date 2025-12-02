@@ -185,7 +185,7 @@
         "createdAt": { "type": "string", "description": "Timestamp when the booking was created.", "format": "date-time" },
         "updatedAt": { "type": "string", "description": "Timestamp when the booking was last updated.", "format": "date-time" }
       },
-      "required": ["id", "user", "title", "name", "email", "meetingType", "startTime", "endTime", "timezone", "duration", "status", "createdAt"]
+      "required": ["id", "user", "title", "name", "email", "meetingType", "startTime", "endTime", "timezone", "duration", "status", "createdAt", "updatedAt"]
     },
     "AdminSetting": {
       "$schema": "http://json-schema.org/draft-07/schema#",

@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { chatbotGeneratesRelevantAnswers } from "@/ai/flows/chatbot-generates-relevant-answers";
 import { chatbotGathersExternalData } from "@/ai/flows/chatbot-gathers-external-data";
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, setDoc } from 'firebase/firestore';
 import { initializeServerFirebase } from '@/firebase/server-init';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
@@ -95,7 +95,6 @@ export async function submitContactForm(prevState: any, formData: FormData) {
         
         return { message: "Thank you for your message! We'll be in touch soon.", errors: {} };
     } catch (error) {
-        console.error("Contact Form Error:", error);
         const fpe = new FirestorePermissionError({path: 'contactFormSubmissions', operation: 'create', requestResourceData: submissionData });
         errorEmitter.emit('permission-error', fpe);
         return { message: "An unexpected error occurred. Please try again later.", errors: {} };
@@ -150,7 +149,6 @@ export async function submitAuditForm(prevState: any, formData: FormData) {
     const validatedFields = auditFormSchema.safeParse(objectToValidate);
 
     if (!validatedFields.success) {
-        console.log(validatedFields.error.flatten().fieldErrors);
         return {
             errors: validatedFields.error.flatten().fieldErrors,
             message: "Please correct the errors and try again.",
@@ -168,7 +166,6 @@ export async function submitAuditForm(prevState: any, formData: FormData) {
         
         return { success: true, message: "Thank you for your submission! We'll be in touch soon to schedule your free audit.", errors: {} };
     } catch (error) {
-        console.error("Audit Form Error:", error);
         const fpe = new FirestorePermissionError({path: 'auditSubmissions', operation: 'create', requestResourceData: submissionData });
         errorEmitter.emit('permission-error', fpe);
         return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
@@ -199,41 +196,46 @@ export async function submitBooking(prevState: any, formData: FormData) {
             message: "Please correct the errors and try again.",
         };
     }
-    
+
+    const { data: bookingData } = validatedFields;
+    const bookingsCollection = collection(firestore, 'bookings');
+    const newBookingRef = doc(bookingsCollection); // Create a reference with a new ID
+
     const submissionData = {
-        ...validatedFields.data,
-        title: `${validatedFields.data.duration} Minute Meeting with ${validatedFields.data.name}`,
-        user: validatedFields.data.email,
-        status: 'pending', // default status
+        ...bookingData,
+        id: newBookingRef.id,
+        title: `${bookingData.duration} Minute Meeting with ${bookingData.name}`,
+        user: bookingData.email,
+        status: 'confirmed', // Changed from pending to confirmed
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
     };
+    
+    const emailData = {
+      name: submissionData.name,
+      startTime: format(new Date(submissionData.startTime), "PPP 'at' p"), // Use a JS Date for formatting
+      duration: submissionData.duration,
+      meetingType: submissionData.meetingType,
+    }
 
     try {
-        const bookingsCollection = collection(firestore, 'bookings');
         const mailCollection = collection(firestore, 'mail');
         
         // Save the booking
-        const bookingRef = await addDoc(bookingsCollection, submissionData);
+        await setDoc(newBookingRef, submissionData);
 
         // Queue the confirmation email
         await addDoc(mailCollection, {
             to: [submissionData.email],
             template: {
                 name: 'bookingConfirmation',
-                data: {
-                    name: submissionData.name,
-                    startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
-                    duration: submissionData.duration,
-                    meetingType: submissionData.meetingType,
-                }
+                data: emailData,
             }
         });
         
-        return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: { ...submissionData, id: bookingRef.id } };
+        return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: submissionData };
     } catch (error) {
         const err = error as Error;
-        console.error("Booking Form Error:", err);
         // Return a user-friendly error message
         return { success: false, message: `An unexpected error occurred: ${err.message}. Please try again later.`, errors: {} };
     }
