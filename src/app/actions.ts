@@ -234,7 +234,7 @@ export async function submitBooking(prevState: any, formData: FormData) {
     } catch (error) {
         const err = error as Error;
         console.error("Booking Form Error:", err);
-        
-        return { success: false, message: "An unexpected error occurred. Please try again later.", errors: {} };
+        // Return a user-friendly error message
+        return { success: false, message: `An unexpected error occurred: ${err.message}. Please try again later.`, errors: {} };
     }
 }
