@@ -9,6 +9,7 @@ import { initializeServerFirebase } from '@/firebase/server-init';
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { format } from 'date-fns';
+import { appendToGoogleSheet } from "@/ai/flows/appendToGoogleSheet";
 
 const chatbotSchema = z.object({
   message: z.string(),
@@ -199,32 +200,42 @@ export async function submitBooking(prevState: any, formData: FormData) {
 
     const { data: bookingData } = validatedFields;
     const bookingsCollection = collection(firestore, 'bookings');
-    const newBookingRef = doc(bookingsCollection); // Create a reference with a new ID
+    const newBookingRef = doc(bookingsCollection);
 
     const submissionData = {
         ...bookingData,
         id: newBookingRef.id,
         title: `${bookingData.duration} Minute Meeting with ${bookingData.name}`,
         user: bookingData.email,
-        status: 'confirmed', // Changed from pending to confirmed
+        status: 'confirmed',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
     };
-    
+
     const emailData = {
       name: submissionData.name,
-      startTime: format(new Date(submissionData.startTime), "PPP 'at' p"), // Use a JS Date for formatting
+      startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
       duration: submissionData.duration,
       meetingType: submissionData.meetingType,
-    }
+    };
+    
+    const sheetData = {
+        id: submissionData.id,
+        name: submissionData.name,
+        email: submissionData.email,
+        phone: submissionData.phone || '',
+        meetingType: submissionData.meetingType,
+        notes: submissionData.notes || '',
+        startTime: format(new Date(submissionData.startTime), "yyyy-MM-dd HH:mm:ss"),
+        timezone: submissionData.timezone,
+        status: submissionData.status,
+    };
 
     try {
         const mailCollection = collection(firestore, 'mail');
         
-        // Save the booking
         await setDoc(newBookingRef, submissionData);
 
-        // Queue the confirmation email
         await addDoc(mailCollection, {
             to: [submissionData.email],
             template: {
@@ -233,10 +244,15 @@ export async function submitBooking(prevState: any, formData: FormData) {
             }
         });
         
+        // Non-blocking call to append data to Google Sheet
+        appendToGoogleSheet(sheetData).catch(err => {
+          // Log the error for monitoring, but don't block the user's confirmation
+          console.error("Failed to append to Google Sheet:", err);
+        });
+        
         return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: submissionData };
     } catch (error) {
         const err = error as Error;
-        // Return a user-friendly error message
         return { success: false, message: `An unexpected error occurred: ${err.message}. Please try again later.`, errors: {} };
     }
 }
