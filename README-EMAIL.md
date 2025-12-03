@@ -23,12 +23,15 @@ You will be guided through a setup wizard. Here are the settings you need to con
 - **Default FROM address:** Enter the email address you want the emails to be sent from (e.g., `noreply@yourdomain.com`).
 - **Default REPLY-TO address:** (Optional) Enter an address where replies should be sent.
 
-## 3. Create the Email Template
+## 3. Create Email Templates in Firestore
 
-The code is set up to use a template named `bookingConfirmation`. You need to create this template in Firestore.
+The code is set up to use two different templates: one for the user and one for the admin. You need to create both of these in Firestore.
 
 - Go to your **Firestore Database** in the Firebase Console.
 - Create a new collection named `email_templates`.
+
+### User Confirmation Template
+
 - Inside `email_templates`, create a new document with the ID `bookingConfirmation`.
 - Add the following fields to the `bookingConfirmation` document:
   - `subject` (Type: `string`): `Your Booking is Confirmed, {{name}}!`
@@ -66,26 +69,43 @@ The code is set up to use a template named `bookingConfirmation`. You need to cr
     </body>
     </html>
     ```
-  - `text` (Type: `string`):
-    ```
-    Hi {{name}},
 
-    Thank you for booking a meeting with us. Here are your appointment details:
+### Admin Notification Template
 
-    - Meeting Type: {{meetingType}}
-    - Date & Time: {{startTime}}
-    - Duration: {{duration}} minutes
-
-    We look forward to speaking with you!
-
-    Best regards,
-    The Ojas Digitalis Team
+- Inside `email_templates`, create another new document with the ID `adminBookingNotification`.
+- Add the following fields to the `adminBookingNotification` document:
+  - `subject` (Type: `string`): `New Booking Received from {{name}}`
+  - `html` (Type: `string`):
+    ```html
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; }
+            .container { padding: 20px; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>New Booking Received</h2>
+            <p>A new appointment has been scheduled. Here are the details:</p>
+            <ul>
+                <li><strong>Name:</strong> {{name}}</li>
+                <li><strong>Email:</strong> {{email}}</li>
+                <li><strong>Phone:</strong> {{phone}}</li>
+                <li><strong>Meeting Type:</strong> {{meetingType}}</li>
+                <li><strong>Date & Time:</strong> {{startTime}}</li>
+                <li><strong>Notes:</strong> {{notes}}</li>
+            </ul>
+        </div>
+    </body>
+    </html>
     ```
 
 ## 4. Deploy and Test
 
 - Complete the extension installation. It may take a few minutes to deploy.
 - Once deployed, go to the `/book` page in your app and make a test booking.
-- A new document will appear in your `/mail` collection, and a few seconds later, an email should be sent to the address you entered. The extension will add a `delivery` field to the document to show the status.
+- Two documents will appear in your `/mail` collection. A few seconds later, an email should be sent to the user and another to your configured admin email.
 
-That's it! Your automated email notification system is now active.
+That's it! Your automated email notification system is now active for both users and admins.

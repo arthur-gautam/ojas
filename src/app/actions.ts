@@ -201,6 +201,7 @@ export async function submitBooking(prevState: any, formData: FormData) {
     const { data: bookingData } = validatedFields;
     const bookingsCollection = collection(firestore, 'bookings');
     const newBookingRef = doc(bookingsCollection);
+    const now = new Date();
 
     const submissionData = {
         ...bookingData,
@@ -212,11 +213,18 @@ export async function submitBooking(prevState: any, formData: FormData) {
         updatedAt: serverTimestamp(),
     };
 
-    const emailData = {
+    const userEmailData = {
       name: submissionData.name,
       startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
       duration: submissionData.duration,
       meetingType: submissionData.meetingType,
+    };
+    
+    const adminEmailData = {
+        ...userEmailData,
+        email: submissionData.email,
+        phone: submissionData.phone,
+        notes: submissionData.notes,
     };
     
     const sheetData = {
@@ -236,23 +244,36 @@ export async function submitBooking(prevState: any, formData: FormData) {
         
         await setDoc(newBookingRef, submissionData);
 
+        // Email to the user
         await addDoc(mailCollection, {
             to: [submissionData.email],
             template: {
                 name: 'bookingConfirmation',
-                data: emailData,
+                data: userEmailData,
             }
         });
+
+        // Notification email to the admin
+        const adminEmail = process.env.ADMIN_EMAIL;
+        if (adminEmail) {
+            await addDoc(mailCollection, {
+                to: [adminEmail],
+                template: {
+                    name: 'adminBookingNotification',
+                    data: adminEmailData
+                }
+            });
+        }
         
         // Non-blocking call to append data to Google Sheet
         appendToGoogleSheet(sheetData).catch(err => {
-          // Log the error for monitoring, but don't block the user's confirmation
           console.error("Failed to append to Google Sheet:", err);
         });
         
         return { success: true, message: "Booking confirmed! You will receive an email shortly.", data: submissionData };
     } catch (error) {
         const err = error as Error;
+        console.error("Booking Error:", err.message);
         return { success: false, message: `An unexpected error occurred: ${err.message}. Please try again later.`, errors: {} };
     }
 }
