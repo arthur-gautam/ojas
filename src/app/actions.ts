@@ -201,18 +201,17 @@ export async function submitBooking(prevState: any, formData: FormData) {
     const { data: bookingData } = validatedFields;
     const bookingsCollection = collection(firestore, 'bookings');
     const newBookingRef = doc(bookingsCollection);
-    const now = new Date();
 
     const submissionData = {
         ...bookingData,
         id: newBookingRef.id,
         title: `${bookingData.duration} Minute Meeting with ${bookingData.name}`,
-        user: bookingData.email,
+        user: bookingData.email, // Assuming user is identified by email
         status: 'confirmed',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
     };
-
+    
     const userEmailData = {
       name: submissionData.name,
       startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
@@ -223,10 +222,10 @@ export async function submitBooking(prevState: any, formData: FormData) {
     const adminEmailData = {
         ...userEmailData,
         email: submissionData.email,
-        phone: submissionData.phone,
-        notes: submissionData.notes,
+        phone: submissionData.phone || 'Not provided',
+        notes: submissionData.notes || 'None',
     };
-    
+
     const sheetData = {
         id: submissionData.id,
         name: submissionData.name,
