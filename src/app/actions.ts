@@ -201,15 +201,16 @@ export async function submitBooking(prevState: any, formData: FormData) {
     const { data: bookingData } = validatedFields;
     const bookingsCollection = collection(firestore, 'bookings');
     const newBookingRef = doc(bookingsCollection);
+    const now = new Date();
 
     const submissionData = {
         ...bookingData,
         id: newBookingRef.id,
         title: `${bookingData.duration} Minute Meeting with ${bookingData.name}`,
-        user: bookingData.email, // Assuming user is identified by email
-        status: 'confirmed',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        user: bookingData.email,
+        status: 'confirmed' as const,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
     };
     
     const userEmailData = {
@@ -275,6 +276,12 @@ export async function submitBooking(prevState: any, formData: FormData) {
     } catch (error) {
         const err = error as Error;
         console.error("Booking Error:", err.message);
+        const permissionError = new FirestorePermissionError({
+            path: newBookingRef.path,
+            operation: 'create',
+            requestResourceData: submissionData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
         return { success: false, message: `An unexpected error occurred: ${err.message}. Please try again later.`, errors: {} };
     }
 }
