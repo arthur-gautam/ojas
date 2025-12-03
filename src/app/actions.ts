@@ -220,10 +220,12 @@ export async function submitBooking(prevState: any, formData: FormData) {
     };
     
     const adminEmailData = {
-        ...userEmailData,
+        name: submissionData.name,
         email: submissionData.email,
         phone: submissionData.phone || 'Not provided',
         notes: submissionData.notes || 'None',
+        meetingType: submissionData.meetingType,
+        startTime: format(new Date(submissionData.startTime), "PPP 'at' p"),
     };
 
     const sheetData = {
